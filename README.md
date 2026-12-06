@@ -2,10 +2,11 @@
 
 > A modern engineering portfolio showcasing AI systems, backend platforms, and production-oriented software projects.
 
-![Next.js](https://img.shields.io/badge/Next.js-15-black)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF)
+![React](https://img.shields.io/badge/React-18-61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38BDF8)
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-Animations-purple)
+![Motion](https://img.shields.io/badge/Motion-Animations-purple)
 ![Status](https://img.shields.io/badge/Status-Active-success)
 
 ---
@@ -30,6 +31,7 @@ The goal is to communicate not only *what* I have built, but also *how* I approa
 - Resume viewer and download
 - GitHub integration
 - Smooth animations with accessibility support
+- Static HTML prerendering for search engine crawlability
 - Optimized for desktop, tablet, and mobile
 
 ---
@@ -38,11 +40,11 @@ The goal is to communicate not only *what* I have built, but also *how* I approa
 
 ### Frontend
 
-- Next.js 15
+- Vite 6
 - React
 - TypeScript
 - Tailwind CSS
-- Framer Motion
+- Motion
 
 ### UI
 
@@ -52,6 +54,13 @@ The goal is to communicate not only *what* I have built, but also *how* I approa
 ### Deployment
 
 - Vercel
+
+## Production build
+
+Run `npm run build` to generate the static site in `dist/`. The build prerenders
+the React portfolio into `dist/index.html`, so its main content is available
+without client-side JavaScript; client-side React hydrates that markup for
+interactive features.
 
 ---
 

@@ -360,7 +360,7 @@ function FadeIn({
   return (
     <motion.div
       ref={ref}
-      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+      initial={reduceMotion ? false : { opacity: 1, y: 18 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay }}
       className={className}
@@ -753,7 +753,7 @@ function Hero() {
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-6 pt-28 pb-16 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,.75fr)] lg:gap-10">
         <div className="relative z-10">
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={{ opacity: 1 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.1 }}
           className="inline-flex items-center gap-2 mb-10 px-3 py-1.5 rounded-full border border-white/[0.08] bg-white/[0.03]"
@@ -768,7 +768,7 @@ function Hero() {
         </motion.div>
 
         <motion.h1
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 1, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
           className="hero-name max-w-[760px] text-4xl sm:text-5xl lg:text-[60px] font-bold tracking-tight leading-[1.08] mb-7 pb-1 text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-orange-200 to-cyan-200"
@@ -778,7 +778,7 @@ function Hero() {
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 1, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
           className="text-base sm:text-lg font-medium text-muted-foreground mb-2"
@@ -788,7 +788,7 @@ function Hero() {
         </motion.p>
 
         <motion.p
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 1, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.4 }}
           className="max-w-md text-muted-foreground leading-relaxed mb-10 text-base"
@@ -800,7 +800,7 @@ function Hero() {
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 1, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
           className="flex flex-wrap gap-3"

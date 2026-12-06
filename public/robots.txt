@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gaurav-bhati.tech/sitemap.xml
+Sitemap: https://www.gaurav-bhati.tech/sitemap.xml
