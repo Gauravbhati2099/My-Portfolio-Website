@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
+import { Analytics } from "@vercel/analytics/react";
 import {
   Github,
   Linkedin,
@@ -1694,6 +1695,7 @@ export default function App() {
       </main>
       <Footer />
       <SiteTooltipLayer />
+      <Analytics />
     </div>
   );
 }
