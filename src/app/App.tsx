@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { Analytics } from "@vercel/analytics/react";
 import {
   Github,
@@ -20,6 +20,7 @@ import {
   Play,
   Pause,
   Coins,
+  Gem,
   Home,
   Volume2,
   VolumeX,
@@ -37,9 +38,9 @@ const NAV_ITEMS = [
 ];
 
 const SUNNY_WORLDS = [
-  { name: "Sunny Coast", range: "0–449", detail: "Start on the coast and get your jump timing down.", sky: "#55c7ee", tint: "rgba(255, 204, 92, .04)", soil: [48, 16], grass: [16, 16], start: 0, end: 450 },
-  { name: "Canopy Village", range: "450–949", detail: "The forest route begins at 450 points, with greener ground and village scenery.", sky: "#315762", tint: "rgba(58, 113, 79, .12)", soil: [16, 32], grass: [32, 16], start: 450, end: 950 },
-  { name: "Golden Grove", range: "950+", detail: "Reach 950 points to enter the final sunset world. Keep running for your best score.", sky: "#e99269", tint: "rgba(255, 129, 76, .2)", soil: [64, 16], grass: [16, 16], start: 950, end: null },
+  { name: "Sunny Coast", range: "0–449", detail: "Start on the coast and get your jump timing down.", skyTop: "#62c9e8", skyBottom: "#f8d5a0", sun: "#fff1b1", farHill: "#75b5ac", nearHill: "#477f68", grass: "#8bc85a", soilTop: "#986044", soilBottom: "#483849", start: 0, end: 450 },
+  { name: "Canopy Village", range: "450–949", detail: "The forest route begins at 450 points, with greener ground and village scenery.", skyTop: "#619b91", skyBottom: "#e2d99c", sun: "#f8e9a1", farHill: "#789c75", nearHill: "#42694f", grass: "#86b94f", soilTop: "#78513b", soilBottom: "#393744", start: 450, end: 950 },
+  { name: "Golden Grove", range: "950+", detail: "Reach 950 points to enter the final sunset world. Keep running for your best score.", skyTop: "#d97870", skyBottom: "#f5bd7f", sun: "#ffe0a0", farHill: "#aa6974", nearHill: "#704658", grass: "#b59a50", soilTop: "#815044", soilBottom: "#392f3f", start: 950, end: null },
 ];
 
 const getWorldIndex = (score: number) => Math.max(0, SUNNY_WORLDS.findIndex((world) => world.end === null || score < world.end));
@@ -54,7 +55,32 @@ const SKILL_GROUPS = [
   { label: "Programming & backend", items: ["Python", "C++", "SQL", "FastAPI", "REST APIs"] },
   { label: "AI & LLM systems", items: ["RAG", "LangChain", "LangGraph", "Embeddings", "NLP"] },
   { label: "Data & infrastructure", items: ["MongoDB", "PostgreSQL", "Redis", "Docker", "Git"] },
+  { label: "Linux & systems", items: ["Linux CLI", "Bash & shell scripting", "Processes & services", "File permissions"] },
   { label: "Enterprise automation", items: ["Power Automate", "SharePoint", "Microsoft Graph API", "SAP integrations"] },
+];
+
+const HERO_SLIDES = [
+  {
+    label: "AI SYSTEMS",
+    title: "Give useful AI a reliable memory.",
+    detail: "LangGraph workflows connect context, document retrieval, and asynchronous memory services.",
+    flow: ["Request", "LangGraph", "Memory", "Useful answer"],
+    projectId: "customer-support",
+  },
+  {
+    label: "DATA WORKFLOWS",
+    title: "Make complex data easier to ask.",
+    detail: "Translate natural-language questions into schema-aware, validated MongoDB queries.",
+    flow: ["Question", "Discover schema", "Validate", "Results"],
+    projectId: "nl-mongo",
+  },
+  {
+    label: "AUTOMATION",
+    title: "Let repeatable work run itself.",
+    detail: "Connect business apps and processes with practical Power Platform automation.",
+    flow: ["Power Apps", "Power Automate", "SharePoint", "SAP workflows"],
+    projectId: "enterprise-automation",
+  },
 ];
 
 const EXPERIENCE = [
@@ -376,32 +402,9 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
       className="section-label text-base sm:text-lg font-mono text-amber-200/90 mb-6 tracking-widest uppercase"
       style={{ fontFamily: "JetBrains Mono, monospace" }}
     >
-      <span aria-hidden="true" className="section-label-gem sunny-gem-sprite" />
       {children}
       <span aria-hidden="true" className="section-label-spark">✦</span>
     </p>
-  );
-}
-
-function InlineCharacter({ kind = "foxy" }: { kind?: "foxy" | "frog" | "opossum" }) {
-  const [hello, setHello] = useState(0);
-  const label = kind === "frog" ? "frog" : kind === "opossum" ? "opossum" : "fox";
-  const lines = kind === "frog" ? ["Ribbit!", "This way!", "Nice day!"] : kind === "opossum" ? ["Hello!", "Keep going!", "Found one!"] : ["Hi!", "Over here!", "Let’s go!"];
-  return (
-    <span className={`inline-character-wrap inline-character-${kind}`}>
-      <button type="button" aria-label={`Say hello to the ${label}`} data-tooltip={`${label[0].toUpperCase()}${label.slice(1)} sprite — click for a greeting.`} aria-pressed={hello > 0} onClick={() => setHello((value) => value + 1)} className={`inline-character-sprite ${hello ? "inline-character-reacted" : ""}`} />
-      <span className={`inline-character-bubble ${hello ? "inline-character-bubble-open" : ""}`} aria-live="polite">{hello ? lines[(hello - 1) % lines.length] : "tap me"}</span>
-    </span>
-  );
-}
-
-function OpossumTextRun() {
-  return (
-    <div className="opossum-text-scene">
-      <p className="opossum-text-copy">Curious mind. Always building.</p>
-      <span aria-hidden="true" className="opossum-text-ground" />
-      <span aria-hidden="true" className="opossum-text-runner" />
-    </div>
   );
 }
 
@@ -420,74 +423,6 @@ function BrandMark({ className = "" }: { className?: string }) {
       <rect x="35" y="17" width="5" height="5" fill="#090a10" />
       <rect x="57" y="28" width="4" height="4" fill="#fbbf24" />
     </svg>
-  );
-}
-
-function SectionArtwork({ tone = "violet", placement = "right" }: { tone?: "violet" | "cyan" | "amber"; placement?: "left" | "right" | "low-left" | "low-right" }) {
-  const [reaction, setReaction] = useState(0);
-  const replies = ["Hi!", "Nice to see you!", "Keep exploring!", "Have a sunny day!", "Found a little gem!", "On to the next world!"];
-  const greeting = replies[(tone === "cyan" ? 1 : tone === "amber" ? 4 : 0) + reaction % replies.length];
-  const houseArt = tone === "violet"
-    ? "/game/sunnyland/environment/Props/tree-house.png"
-    : tone === "cyan"
-      ? "/game/sunnyland/environment/Props/plant-house.png"
-      : "/game/sunnyland/environment/Props/straw-house.png";
-  const character = tone === "cyan" ? "frog" : tone === "amber" ? "opossum" : "foxy";
-  return (
-    <motion.div
-      className={`section-artwork section-artwork-${tone} section-artwork-${placement}`}
-      initial={{ opacity: 0, x: 26, scale: .82, rotate: 7 }}
-      whileInView={{ opacity: .9, x: 0, scale: 1, rotate: 0 }}
-      viewport={{ once: true, amount: .35 }}
-      transition={{ duration: .72, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <span className="section-artwork-halo" />
-      <span className="section-artwork-cloud" />
-      <img className="section-artwork-tree" src="/game/sunnyland/environment/Props/tree.png" alt="" loading="lazy" />
-      <img className="section-artwork-house" src={houseArt} alt="" loading="lazy" />
-      <span className="section-artwork-ground" aria-hidden="true" />
-      <span className="section-artwork-leaf leaf-one" />
-      <span className="section-artwork-leaf leaf-two" />
-      <button type="button" className={`section-character-trigger section-artwork-character section-character-${character} ${reaction ? `character-reaction-${reaction % 3}` : ""}`} aria-label={`Say hello to the ${character}`} data-tooltip={`${character[0].toUpperCase()}${character.slice(1)} sprite — click to hear a new greeting.`} onClick={() => setReaction((value) => value + 1)} />
-      <span className="sunny-gem-sprite section-artwork-gem" />
-      <BrandMark className="section-artwork-mark" />
-      <span className="section-artwork-bubble" aria-live="polite">{reaction ? replies[(reaction - 1) % replies.length] : greeting}</span>
-    </motion.div>
-  );
-}
-
-function GreetingScene() {
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const [greeting, setGreeting] = useState(0);
-  const visible = useInView(sceneRef, { once: true, amount: .3 });
-  const greetings = ["Hi there!", "Welcome in!", "Glad you made it!", "Let's explore!", "There's more ahead!", "Follow the sunny trail!"];
-  return (
-    <div ref={sceneRef} className={`greeting-scene ${visible ? "greeting-scene-visible" : ""}`} role="group" aria-label="Foxy and a frog meet and say hello">
-      <span className="greeting-sun" aria-hidden="true" />
-      <span className="greeting-ground" aria-hidden="true" />
-      <span className="greeting-spark greeting-spark-one" aria-hidden="true">✦</span>
-      <span className="greeting-spark greeting-spark-two" aria-hidden="true">✧</span>
-      <button type="button" className="greeting-character greeting-foxy" aria-label="Foxy says hello" data-tooltip="Foxy — tap to change the welcome message." onClick={() => setGreeting((value) => value + 1)} />
-      <button type="button" className="greeting-character greeting-frog" aria-label="Frog says hello" data-tooltip="Frog — tap to hear another greeting." onClick={() => setGreeting((value) => value + 1)} />
-      <span className="greeting-speech" aria-live="polite"><span>{greetings[greeting % greetings.length]}</span><small>{greeting ? "Tap again to chat" : "Nice to meet you"}</small></span>
-      <span className="greeting-caption">A little Sunny Land welcome</span>
-    </div>
-  );
-}
-
-function SpriteLane({ scene = "garden" }: { scene?: "garden" | "village" }) {
-  const house = scene === "village" ? "tree-house.png" : "straw-house.png";
-  const character = scene === "village" ? "frog" : "foxy";
-  return (
-    <div aria-hidden="true" className={`sprite-lane sprite-lane-${scene}`}>
-      <span className="sprite-lane-cloud" />
-      <img className="sprite-lane-tree" src="/game/sunnyland/environment/Props/tree.png" alt="" loading="lazy" />
-      <span className={`sprite-lane-runner sprite-lane-${character}`} />
-      <span className="sprite-lane-gem sprite-lane-gem-one" />
-      <span className="sprite-lane-gem sprite-lane-gem-two" />
-      <img className="sprite-lane-house" src={`/game/sunnyland/environment/Props/${house}`} alt="" loading="lazy" />
-      <span className="sprite-lane-ground" />
-    </div>
   );
 }
 
@@ -629,19 +564,11 @@ function SiteTooltipLayer() {
 function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [scrollDirection, setScrollDirection] = useState<"forward" | "reverse">("forward");
-  const lastY = useRef(0);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
-      if (y !== lastY.current) setScrollDirection(y < lastY.current ? "reverse" : "forward");
-      setScrolled(y > 24);
-      lastY.current = y;
+      setScrolled(window.scrollY > 24);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -709,15 +636,6 @@ function Nav() {
         </button>
       </nav>
 
-      <div aria-hidden="true" data-scroll-direction={scrollDirection} className="nav-world-rail" style={{ "--scroll-progress": scrollProgress } as React.CSSProperties}>
-        <span className="nav-world-island nav-world-island-left"><span className="nav-world-bush" /><span className="nav-world-flower" /></span>
-        <span className="nav-world-cloud" />
-        <span className="nav-world-island nav-world-island-right"><span className="nav-world-tree" /></span>
-        <span className="nav-world-runner" />
-        <span className="nav-world-gem" />
-        <span className="nav-world-island nav-world-island-mid"><span className="nav-world-mid-grass" /></span>
-      </div>
-
       <div
         id="mobile-navigation"
         aria-hidden={!open}
@@ -747,10 +665,22 @@ function Nav() {
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
 function Hero() {
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const [heroSlideshowPaused, setHeroSlideshowPaused] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const heroSlide = HERO_SLIDES[heroSlideIndex];
+  useEffect(() => {
+    if (heroSlideshowPaused) return;
+    const timer = window.setInterval(() => {
+      setHeroSlideIndex((index) => (index + 1) % HERO_SLIDES.length);
+    }, 7000);
+    return () => window.clearInterval(timer);
+  }, [heroSlideshowPaused]);
+
   return (
     <section className="relative min-h-[calc(100svh-5rem)] flex flex-col justify-center overflow-hidden">
       <div aria-hidden="true" className="hero-art absolute inset-0 pointer-events-none" />
-      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-8 px-6 pt-28 pb-16 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,.75fr)] lg:gap-10">
+      <div className="relative mx-auto w-full max-w-6xl px-6 pt-28 pb-16">
         <div className="relative z-10">
         <motion.div
           initial={{ opacity: 1 }}
@@ -771,10 +701,10 @@ function Hero() {
           initial={{ opacity: 1, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-          className="hero-name max-w-[760px] text-4xl sm:text-5xl lg:text-[60px] font-bold tracking-tight leading-[1.08] mb-7 pb-1 text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-orange-200 to-cyan-200"
+          className="hero-name max-w-[760px] text-4xl sm:text-5xl lg:text-[60px] font-bold tracking-tight leading-[1.08] mb-7 pb-1 text-transparent bg-clip-text"
           style={{ fontFamily: "Onest, sans-serif" }}
         >
-          I build AI-powered systems that solve real problems.
+          Build with purpose. Automate the rest.
         </motion.h1>
 
         <motion.p
@@ -799,6 +729,51 @@ function Hero() {
           software.
         </motion.p>
 
+        <div
+          className="hero-spotlight"
+          aria-label="Featured project workflow"
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div
+              key={heroSlide.projectId}
+              layoutId="hero-spotlight-content"
+              className="hero-spotlight-copy"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{
+                layout: prefersReducedMotion ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 30 },
+                opacity: { duration: prefersReducedMotion ? 0 : 0.22 },
+              }}
+            >
+              <div className="hero-spotlight-heading">
+                <span className="hero-spotlight-label">{heroSlide.label}</span>
+                <span className="hero-spotlight-count">{String(heroSlideIndex + 1).padStart(2, "0")} / {String(HERO_SLIDES.length).padStart(2, "0")}</span>
+              </div>
+              <h2 className="hero-spotlight-title">{heroSlide.title}</h2>
+              <p className="hero-spotlight-detail">{heroSlide.detail}</p>
+              <div className="hero-spotlight-flow" aria-label={`${heroSlide.label} workflow`}>
+                {heroSlide.flow.map((step, index) => (
+                  <span key={step}>{step}{index < heroSlide.flow.length - 1 && <ChevronRight size={12} aria-hidden="true" />}</span>
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+          <div className="hero-spotlight-controls">
+            <a href="#projects" className="hero-spotlight-link">Explore the workflow <ArrowUpRight size={14} aria-hidden="true" /></a>
+            <div className="hero-spotlight-navigation">
+              <button type="button" className="hero-slide-toggle" onClick={() => setHeroSlideshowPaused((value) => !value)} aria-label={heroSlideshowPaused ? "Resume hero slideshow" : "Pause hero slideshow"} aria-pressed={heroSlideshowPaused}>
+                {heroSlideshowPaused ? <Play size={14} /> : <Pause size={14} />}
+              </button>
+              <div className="hero-spotlight-dots" role="group" aria-label="Choose featured workflow">
+                {HERO_SLIDES.map((slide, index) => (
+                  <button key={slide.projectId} type="button" aria-label={`Show ${slide.label.toLowerCase()} spotlight`} aria-pressed={heroSlideIndex === index} onClick={() => setHeroSlideIndex(index)} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <motion.div
           initial={{ opacity: 1, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -807,7 +782,7 @@ function Hero() {
         >
           <a
             href="#projects"
-            className="inline-flex min-h-12 items-center gap-2 rounded-lg border-b-4 border-[#a34c17] bg-[#ffca3a] px-5 py-3 text-sm font-black text-[#382514] transition-transform hover:-translate-y-0.5"
+            className="inline-flex min-h-12 items-center gap-2 rounded-lg border-b-4 border-[#167b3a] bg-[#1ed760] px-5 py-3 text-sm font-black text-[#0f1115] transition-transform hover:-translate-y-0.5"
           >
             View projects
             <ChevronRight size={18} />
@@ -817,9 +792,9 @@ function Hero() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open Gaurav Bhati's resume PDF in a new tab"
-            className="resume-world-link inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold transition-all"
+            className="resume-cta inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold transition-all"
           >
-            <span className="resume-world-icon"><FileText size={18} /><span className="resume-world-gem" /></span>
+            <span className="resume-cta-icon"><FileText size={18} /></span>
             <span className="grid text-left"><span>Resume</span><small>CAREER QUEST</small></span>
           </a>
           <a
@@ -857,9 +832,6 @@ function Hero() {
           </span>
         </motion.div>
         </div>
-        <div className="hero-scene mx-auto mt-8 block w-full max-w-[360px] lg:mt-0 lg:max-w-none">
-          <GreetingScene />
-        </div>
       </div>
     </section>
   );
@@ -894,6 +866,27 @@ function Skills() {
               </div>
             ))}
           </div>
+          <div className="skill-signals" aria-label="Engineering specialties">
+            <article>
+              <span className="skill-signal-index">01 · AI SYSTEMS</span>
+              <h3>Useful AI, not just prompts.</h3>
+              <p>RAG, LangGraph orchestration, evaluation, and retrieval shaped around real workflows.</p>
+            </article>
+            <article>
+              <span className="skill-signal-index">02 · LINUX & SYSTEMS</span>
+              <h3>Comfortable in the terminal.</h3>
+              <p>Linux CLI, shell scripting, process and service workflows, and practical system tooling.</p>
+            </article>
+            <article>
+              <span className="skill-signal-index">03 · AUTOMATION</span>
+              <h3>Make repeatable work flow.</h3>
+              <p>Connect apps, APIs, data, and human checkpoints into maintainable automation pipelines.</p>
+            </article>
+          </div>
+          <a className="skill-game-nudge" href="#mini-game">
+            <span><strong>Need a quick reset?</strong> Take a bonus-level run.</span>
+            <ChevronRight size={17} aria-hidden="true" />
+          </a>
         </FadeIn>
       </div>
     </section>
@@ -905,7 +898,6 @@ function Skills() {
 function Experience() {
   return (
     <section id="experience" className="relative py-20 sm:py-24 border-t border-white/[0.05]">
-      <SectionArtwork tone="cyan" placement="right" />
       <div className="relative z-10 max-w-6xl mx-auto px-6">
         <FadeIn>
           <SectionLabel>Experience</SectionLabel>
@@ -916,8 +908,6 @@ function Experience() {
             Where I've built.
           </h2>
         </FadeIn>
-
-        <SpriteLane scene="village" />
 
         <div className="space-y-4">
           {EXPERIENCE.map((exp, index) => (
@@ -954,13 +944,105 @@ function Experience() {
 
 // ─── Projects ────────────────────────────────────────────────────────────────
 
+function ProjectSlideshow({ projects }: { projects: Array<(typeof PROJECTS)[number]> }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const project = projects[activeIndex];
+  const flow = project.flow ?? [];
+
+  useEffect(() => {
+    if (paused || projects.length < 2) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((index) => (index + 1) % projects.length);
+    }, 8500);
+    return () => window.clearInterval(timer);
+  }, [paused, projects.length]);
+
+  const moveSlide = (direction: number) => {
+    setActiveIndex((index) => (index + direction + projects.length) % projects.length);
+  };
+
+  return (
+    <div
+      className="project-slideshow"
+    >
+      <div className="project-slideshow-toolbar">
+        <span className="project-slideshow-kicker">PROJECT SPOTLIGHT · {String(activeIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span>
+        <div className="project-slideshow-actions">
+          <button type="button" className="project-slide-control" onClick={() => moveSlide(-1)} aria-label="Show previous project"><ChevronRight className="rotate-180" size={18} /></button>
+          <button type="button" className="project-slide-control" onClick={() => moveSlide(1)} aria-label="Show next project"><ChevronRight size={18} /></button>
+          <button type="button" className="project-slide-control project-slide-toggle" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Resume project slideshow" : "Pause project slideshow"} aria-pressed={paused}>
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+        </div>
+      </div>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.article
+          key={project.id}
+          layoutId="project-showcase"
+          className="project-showcase"
+          aria-roledescription="slide"
+          aria-label={`${project.title}, project ${activeIndex + 1} of ${projects.length}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{
+            layout: prefersReducedMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30 },
+            opacity: { duration: prefersReducedMotion ? 0 : 0.22 },
+          }}
+        >
+          <motion.div layoutId="project-showcase-art" className={`project-case-art project-case-art-${project.id}`} aria-hidden="true" />
+          <div className="project-showcase-content">
+            <div className="project-case-meta"><span>{project.category}</span></div>
+            <h3 className="project-case-title" style={{ fontFamily: "Onest, sans-serif" }}>{project.title}</h3>
+            <p className="project-case-tagline">{project.tagline}</p>
+            <p className="project-case-description">{project.description}</p>
+            <div className="project-showcase-pipeline">
+              <span className="project-pipeline-label">WORKFLOW PIPELINE</span>
+              <div className="project-flow" aria-label={`${project.title} implementation pipeline`}>
+                {flow.map((step, index) => (
+                  <span key={step} className="project-flow-step">
+                    {step}
+                    {index < flow.length - 1 && <ChevronRight size={13} aria-hidden="true" />}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="project-showcase-details">
+              <div>
+                <h4>Implementation</h4>
+                <p>{project.solution}</p>
+              </div>
+              <div>
+                <h4>Build notes</h4>
+                <ul>{project.metrics.map((note) => <li key={note}>{note}</li>)}</ul>
+              </div>
+            </div>
+            <div className="project-showcase-footer">
+              <ul className="project-case-tech" aria-label={`${project.title} technologies`}>
+                {project.tech.slice(0, 5).map((technology) => <li key={technology}>{technology}</li>)}
+              </ul>
+              {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="project-case-link"><Github size={16} aria-hidden="true" /> View repository <ArrowUpRight size={14} aria-hidden="true" /></a>}
+            </div>
+          </div>
+        </motion.article>
+      </AnimatePresence>
+      <div className="project-slideshow-pagination" role="group" aria-label="Choose a featured project">
+        {projects.map((item, index) => (
+          <button key={item.id} type="button" aria-label={`Show project ${index + 1}: ${item.title}`} aria-pressed={activeIndex === index} onClick={() => setActiveIndex(index)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Projects() {
   const featuredProjects = FEATURED_PROJECT_IDS.map((id) => PROJECTS.find((project) => project.id === id)!).filter(Boolean);
   const additionalProjects = PROJECTS.filter((project) => !FEATURED_PROJECT_IDS.includes(project.id));
 
   return (
     <section id="projects" className="relative py-20 sm:py-24 border-t border-white/[0.05]">
-      <SectionArtwork tone="amber" placement="low-right" />
       <div className="relative z-10 max-w-6xl mx-auto px-6">
         <FadeIn>
           <SectionLabel>Projects</SectionLabel>
@@ -978,47 +1060,9 @@ function Projects() {
           </a>
         </FadeIn>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {featuredProjects.map((project, index) => {
-            const flow = project.flow ?? [];
-            return (
-            <FadeIn key={project.id} delay={index * 0.05}>
-              <article className="project-case h-full" aria-labelledby={`${project.id}-title`}>
-                <div className={`project-case-art project-case-art-${project.id}`} aria-hidden="true" />
-                <div className="project-case-content">
-                  <div className="project-case-meta">
-                    <span className="project-diamond" aria-hidden="true" />
-                    <span>{project.category}</span>
-                  </div>
-                  <h3 id={`${project.id}-title`} className="project-case-title" style={{ fontFamily: "Onest, sans-serif" }}>{project.title}</h3>
-                  <p className="project-case-tagline">{project.tagline}</p>
-                  <p className="project-case-description">{project.description}</p>
-                  <div className="project-flow" aria-label={`${project.title} implementation flow`}>
-                    {flow.map((step, stepIndex) => (
-                      <span key={step} className="project-flow-step">
-                        {step}
-                        {stepIndex < flow.length - 1 && <ChevronRight size={13} aria-hidden="true" />}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="project-case-detail">
-                    <h4>Implementation</h4>
-                    <p>{project.solution}</p>
-                  </div>
-                  <div className="project-case-detail">
-                    <h4>Build notes</h4>
-                    <ul>{project.metrics.map((note) => <li key={note}>{note}</li>)}</ul>
-                  </div>
-                  <ul className="project-case-tech" aria-label={`${project.title} technologies`}>
-                    {project.tech.slice(0, 5).map((technology) => <li key={technology}>{technology}</li>)}
-                  </ul>
-                  {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="project-case-link"><Github size={16} aria-hidden="true" /> View repository <ArrowUpRight size={14} aria-hidden="true" /></a>}
-                </div>
-              </article>
-            </FadeIn>
-            );
-          })}
-        </div>
+        <FadeIn delay={0.06}>
+          <ProjectSlideshow projects={featuredProjects} />
+        </FadeIn>
 
         <div className="mt-14">
           <h3 className="mb-5 text-xl font-bold text-foreground" style={{ fontFamily: "Onest, sans-serif" }}>More projects</h3>
@@ -1072,7 +1116,6 @@ function ArchNode({
 function Architecture() {
   return (
     <section id="architecture" className="relative py-20 sm:py-24 border-t border-white/[0.05]">
-      <SectionArtwork tone="violet" placement="low-left" />
       <div className="relative z-10 max-w-6xl mx-auto px-6">
         <FadeIn>
           <SectionLabel>Architecture</SectionLabel>
@@ -1134,6 +1177,7 @@ function MiniDinoGame() {
     catch { return 0; }
   });
   const [coins, setCoins] = useState(0);
+  const [gems, setGems] = useState(0);
   const [liveScore, setLiveScore] = useState(0);
   const [worldIndex, setWorldIndex] = useState(0);
   const [characterId, setCharacterId] = useState(() => {
@@ -1153,11 +1197,15 @@ function MiniDinoGame() {
     try { return Number(localStorage.getItem("gaurav-dino-best-coins") || 0); }
     catch { return 0; }
   });
+  const [bestGems, setBestGems] = useState(() => {
+    try { return Number(localStorage.getItem("gaurav-dino-best-gems") || 0); }
+    catch { return 0; }
+  });
   useEffect(() => { try { localStorage.removeItem("gaurav-runner-coins"); } catch { /* Legacy total coin count is no longer used. */ } }, []);
   const [muted, setMuted] = useState(true);
   const mutedRef = useRef(muted);
   const [runId, setRunId] = useState(0);
-  const state = useRef({ active: false, over: false, initialized: false, y: 0, vy: 0, jumps: 0, x: 0, speed: 190, score: 0, coins: 0, world: 0, last: 0, next: 0, phase: 0, pattern: 0, cloud: 0, invuln: 0, obstacles: [] as Array<{ x: number; kind: number; width: number; height: number }>, pickups: [] as Array<{ x: number; y: number; taken: boolean }>, clouds: [] as Array<{ x: number; y: number }>, trees: [] as Array<{ x: number; size: number; kind: number }>, houses: [] as Array<{ x: number; size: number; kind: number }>, plants: [] as Array<{ x: number; size: number; kind: number }> });
+  const state = useRef({ active: false, over: false, initialized: false, y: 0, vy: 0, jumps: 0, x: 0, speed: 190, score: 0, coins: 0, gems: 0, world: 0, worldFrom: 0, worldBlend: 1, worldNoticeAt: 0, last: 0, next: 0, phase: 0, pattern: 0, cloud: 0, hit: false, hitDuration: 0, obstacles: [] as Array<{ x: number; kind: number; width: number; height: number }>, pickups: [] as Array<{ x: number; y: number; taken: boolean; type: "coin" | "gem" }>, clouds: [] as Array<{ x: number; y: number }>, trees: [] as Array<{ x: number; size: number; kind: number }>, houses: [] as Array<{ x: number; size: number; kind: number }>, plants: [] as Array<{ x: number; size: number; kind: number }> });
   const sound = useRef<AudioContext | null>(null);
   const music = useRef<HTMLAudioElement | null>(null);
 
@@ -1212,14 +1260,37 @@ function MiniDinoGame() {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx || !playing || paused) return;
     const game = state.current;
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
+    let width = canvas.clientWidth;
+    let height = canvas.clientHeight;
+    let ground = Math.round(height * 0.78);
+    const resizeCanvas = () => {
+      const nextWidth = canvas.clientWidth;
+      const nextHeight = canvas.clientHeight;
+      if (!nextWidth || !nextHeight || (nextWidth === width && nextHeight === height)) return;
+      const nextGround = Math.round(nextHeight * 0.78);
+      if (game.initialized) game.y += nextGround - ground;
+      width = nextWidth;
+      height = nextHeight;
+      ground = nextGround;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+    };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = width * dpr; canvas.height = height * dpr; ctx.scale(dpr, dpr);
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    const ground = Math.round(height * 0.78);
+    window.addEventListener("resize", resizeCanvas);
+    const resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(canvas);
     const heroScale = 1.5;
     const heroWidth = 54, heroHeight = 48;
+    const coinWidth = 20, coinHeight = 20;
+    const gemWidth = 30, gemHeight = 27;
+    const HIT_DURATION = .65;
     const loadImage = (path: string) => { const image = new Image(); image.src = path; return image; };
     const assets = {
       run: loadImage("/game/sunnyland/Characters/Foxy/run/spritesheet.png"),
@@ -1227,9 +1298,6 @@ function MiniDinoGame() {
       frogRun: loadImage("/game/sunnyland/Characters/frog/Spritesheets/frog-idle.png"),
       frogJump: loadImage("/game/sunnyland/Characters/frog/Spritesheets/frog-jump.png"),
       opossumRun: loadImage("/game/sunnyland/Characters/Opossum/spritesheet.png"),
-      sky: loadImage("/game/sunnyland/environment/Background/back.png"),
-      clouds: loadImage("/game/sunnyland/environment/Background/clouds-transparent.png"),
-      tiles: loadImage("/game/sunnyland/environment/tileset.png"),
       tree: loadImage("/game/sunnyland/environment/Props/tree.png"),
       pine: loadImage("/game/sunnyland/environment/Props/pine.png"),
       gems: loadImage("/game/sunnyland/Misc/Sunnyland items/Spritesheets/gem.png"),
@@ -1244,11 +1312,26 @@ function MiniDinoGame() {
       bush: loadImage("/game/sunnyland/environment/Props/bush.png"),
     };
     if (!game.initialized) {
-      game.y = ground - heroHeight; game.x = width + 50; game.vy = 0; game.jumps = 0; game.speed = 190; game.score = 0; game.coins = 0; game.world = 0; game.over = false; game.last = 0; game.next = 2.5; game.phase = 0; game.invuln = 0;
-      game.obstacles = []; game.pickups = []; game.trees = [{ x: width * .13, size: .9, kind: 0 }, { x: width * .37, size: 1.05, kind: 1 }, { x: width * .65, size: 1, kind: 0 }, { x: width * .91, size: .92, kind: 1 }, { x: width * 1.2, size: .85, kind: 0 }];
-      game.houses = [{ x: width * .25, size: 1.15, kind: 0 }, { x: width * .7, size: 1.2, kind: 1 }, { x: width * 1.1, size: 1.05, kind: 2 }];
-      game.plants = [{ x: width * .08, size: 1, kind: 0 }, { x: width * .53, size: .9, kind: 1 }, { x: width * .84, size: 1.1, kind: 0 }, { x: width * 1.15, size: .8, kind: 1 }];
-      game.initialized = true; setCoins(0); setLiveScore(0); setWorldIndex(0);
+      game.y = ground - heroHeight; game.x = width + 50; game.vy = 0; game.jumps = 0; game.speed = 190; game.score = 0; game.coins = 0; game.gems = 0; game.world = 0; game.worldFrom = 0; game.worldBlend = 1; game.worldNoticeAt = 0; game.over = false; game.last = 0; game.next = 2.5; game.phase = 0; game.hit = false; game.hitDuration = 0;
+      game.obstacles = []; game.pickups = [];
+      game.trees = [
+        { x: width * .04, size: .9, kind: 0 }, { x: width * .29, size: 1.02, kind: 1 },
+        { x: width * .54, size: .88, kind: 0 }, { x: width * .79, size: 1.05, kind: 1 },
+        { x: width * 1.04, size: .94, kind: 0 }, { x: width * 1.29, size: 1, kind: 1 },
+        { x: width * 1.54, size: .9, kind: 0 }, { x: width * 1.79, size: 1.03, kind: 1 },
+      ];
+      game.houses = [
+        { x: width * .18, size: 1.15, kind: 0 }, { x: width * .62, size: 1.2, kind: 1 },
+        { x: width * 1.06, size: 1.05, kind: 2 }, { x: width * 1.5, size: 1.12, kind: 0 },
+      ];
+      game.plants = [
+        { x: width * .02, size: .9, kind: 0 }, { x: width * .16, size: 1, kind: 1 },
+        { x: width * .3, size: .82, kind: 0 }, { x: width * .44, size: 1.08, kind: 1 },
+        { x: width * .58, size: .92, kind: 0 }, { x: width * .72, size: 1.05, kind: 1 },
+        { x: width * .86, size: .88, kind: 0 }, { x: width, size: 1.12, kind: 1 },
+        { x: width * 1.14, size: .95, kind: 0 }, { x: width * 1.28, size: 1.03, kind: 1 },
+      ];
+      game.initialized = true; setCoins(0); setGems(0); setLiveScore(0); setWorldIndex(0);
     }
     const obstacles = game.obstacles, pickups = game.pickups;
     game.active = true; game.last = 0;
@@ -1283,142 +1366,452 @@ function MiniDinoGame() {
       }
       ctx.restore();
     };
-    const drawCoin = (x: number, y: number) => {
+    const drawPickup = (x: number, y: number, type: "coin" | "gem") => {
       const bob = Math.sin((timeRef.current + x) / 120) * 3;
-      if (assets.gems.complete && assets.gems.naturalWidth) {
+      if (type === "gem" && assets.gems.complete && assets.gems.naturalWidth) {
         const index = Math.floor(timeRef.current / 120) % 5;
-        ctx.drawImage(assets.gems, index * 15, 0, 15, 13, x, y + bob, 27, 24);
+        ctx.drawImage(assets.gems, index * 15, 0, 15, 13, x, y + bob, gemWidth, gemHeight);
+      } else if (type === "coin") {
+        ctx.save();
+        ctx.shadowColor = "rgba(255,195,54,.72)";
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = "#97521d";
+        ctx.beginPath();
+        ctx.arc(x + coinWidth / 2, y + bob + coinHeight / 2, coinWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f4a92e";
+        ctx.beginPath();
+        ctx.arc(x + coinWidth / 2, y + bob + coinHeight / 2, coinWidth / 2 - 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fff0a0";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x + coinWidth / 2, y + bob + coinHeight / 2, coinWidth / 2 - 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#fff2a2";
+        ctx.beginPath();
+        ctx.moveTo(x + 10, y + bob + 5);
+        ctx.lineTo(x + 14, y + bob + 10);
+        ctx.lineTo(x + 10, y + bob + 15);
+        ctx.lineTo(x + 6, y + bob + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
       }
+    };
+    const drawImpact = (x: number, y: number, progress: number) => {
+      ctx.save();
+      ctx.globalAlpha = 1 - progress;
+      ctx.strokeStyle = "#fff3a6";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let ray = 0; ray < 8; ray++) {
+        const angle = ray * Math.PI / 4;
+        const inner = 5 + progress * 5;
+        const outer = 13 + progress * 10;
+        ctx.moveTo(x + Math.cos(angle) * inner, y + Math.sin(angle) * inner);
+        ctx.lineTo(x + Math.cos(angle) * outer, y + Math.sin(angle) * outer);
+      }
+      ctx.stroke();
+      ctx.fillStyle = "#fff4c7";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText("HIT!", x + 12, y - 8);
+      ctx.restore();
+    };
+    const finishRun = () => {
+      game.active = false;
+      game.over = true;
+      setScore(Math.floor(game.score));
+      setPlaying(false);
+      setPaused(false);
+      const nextBest = Math.max(best, Math.floor(game.score));
+      setBest(nextBest);
+      try { localStorage.setItem("gaurav-dino-best", String(nextBest)); } catch { /* Storage is optional. */ }
+      const nextBestCoins = Math.max(bestCoins, game.coins);
+      setBestCoins(nextBestCoins);
+      try { localStorage.setItem("gaurav-dino-best-coins", String(nextBestCoins)); } catch { /* Record storage is optional. */ }
+      const nextBestGems = Math.max(bestGems, game.gems);
+      setBestGems(nextBestGems);
+      try { localStorage.setItem("gaurav-dino-best-gems", String(nextBestGems)); } catch { /* Record storage is optional. */ }
     };
     const spawnPattern = () => {
       const kind = Math.floor(Math.random() * 4);
       game.pattern = kind;
-      const gap = 230 + Math.random() * 150;
-      if (kind === 0) obstacles.push({ x: width + 10, kind: 0, width: 25, height: 36 });
-      if (kind === 1) obstacles.push({ x: width + 10, kind: 1, width: 42, height: 29 });
-      if (kind === 2) { obstacles.push({ x: width + 10, kind: 0, width: 25, height: 36 }); obstacles.push({ x: width + 104, kind: 1, width: 38, height: 27 }); }
-      if (kind === 3) obstacles.push({ x: width + 10, kind: 2, width: 29, height: 30 });
-      if (Math.random() < .9) for (let i = 0; i < 4; i++) pickups.push({ x: width + 78 + i * 31, y: ground - (i % 2 ? 67 : 49), taken: false });
-      game.next = gap / game.speed + 0.45;
+      const spawnX = width + 28 + Math.random() * 36;
+      const pairClearance = 175;
+      if (kind === 0) obstacles.push({ x: spawnX, kind: 0, width: 36, height: 34 });
+      if (kind === 1) obstacles.push({ x: spawnX, kind: 1, width: 68, height: 38 });
+      if (kind === 2) {
+        const firstWidth = 36;
+        obstacles.push({ x: spawnX, kind: 0, width: firstWidth, height: 34 });
+        obstacles.push({ x: spawnX + firstWidth + pairClearance, kind: 1, width: 68, height: 38 });
+      }
+      if (kind === 3) obstacles.push({ x: spawnX, kind: 2, width: 36, height: 36 });
+      const lastObstacleSpan = kind === 2 ? 36 + pairClearance + 68 : kind === 1 ? 68 : 36;
+      const nextGroupDistance = lastObstacleSpan + pairClearance + 36 + Math.random() * 110;
+      const coinHeights = [
+        [48, 48, 48, 48],
+        [42, 54, 62, 54],
+        [62, 54, 46, 42],
+      ][Math.floor(Math.random() * 3)];
+      const coinCount = Math.random() < .55 ? 3 : 4;
+      const pickupStart = spawnX + lastObstacleSpan + 34;
+      for (let i = 0; i < coinCount; i++) {
+        pickups.push({ x: pickupStart + i * 34, y: ground - coinHeights[i], taken: false, type: "coin" });
+      }
+      if (Math.random() < .08) {
+        pickups.push({ x: pickupStart + 2 * 34, y: ground - 92, taken: false, type: "gem" });
+      }
+      game.next = nextGroupDistance / game.speed + 0.45;
     };
     const timeRef = { current: 0 };
+    const drawRidge = (color: string, base: number, amplitude: number, period: number, offset: number) => {
+      const shift = ((offset % period) + period) % period;
+      const start = -period - shift;
+      ctx.beginPath();
+      ctx.moveTo(start, ground);
+      for (let x = start; x <= width + period; x += 24) {
+        const curve = Math.sin(((x + offset) / period) * Math.PI * 2) * .5
+          + Math.sin(((x + offset) / period) * Math.PI) * .14;
+        ctx.lineTo(x, base - curve * amplitude);
+      }
+      ctx.lineTo(width + period, ground);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    };
+    const drawBackdrop = (index: number, alpha: number) => {
+      const palette = SUNNY_WORLDS[index];
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const sky = ctx.createLinearGradient(0, 0, 0, ground);
+      sky.addColorStop(0, palette.skyTop);
+      sky.addColorStop(.72, palette.skyBottom);
+      sky.addColorStop(1, palette.farHill);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, ground);
+
+      const sunX = width * .78;
+      const sunY = ground * .28;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, ground * .32);
+      sunGlow.addColorStop(0, `${palette.sun}88`);
+      sunGlow.addColorStop(1, `${palette.sun}00`);
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(sunX - ground * .32, sunY - ground * .32, ground * .64, ground * .64);
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, Math.max(12, ground * .09), 0, Math.PI * 2);
+      ctx.fillStyle = palette.sun;
+      ctx.fill();
+
+      const cloudOffset = (game.phase * .055) % (width + 180);
+      for (let cloud = 0; cloud < 3; cloud++) {
+        const cloudX = (cloud * width * .48 - cloudOffset + width + 180) % (width + 180) - 90;
+        const cloudY = ground * (.17 + (cloud % 2) * .11);
+        const cloudScale = .72 + (cloud % 3) * .16;
+        ctx.fillStyle = "rgba(255,255,255,.32)";
+        ctx.beginPath();
+        ctx.ellipse(cloudX, cloudY, 34 * cloudScale, 8 * cloudScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(cloudX - 13 * cloudScale, cloudY + 1, 15 * cloudScale, 7 * cloudScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(cloudX + 13 * cloudScale, cloudY - 2, 18 * cloudScale, 10 * cloudScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (index === 0) {
+        ctx.strokeStyle = "rgba(255,255,255,.55)";
+        ctx.lineWidth = 1.5;
+        for (let bird = 0; bird < 3; bird++) {
+          const x = (width * (.24 + bird * .1) - game.phase * .11 + width) % width;
+          const y = ground * (.3 + (bird % 2) * .09);
+          ctx.beginPath();
+          ctx.moveTo(x - 5, y);
+          ctx.quadraticCurveTo(x - 2, y - 4, x, y);
+          ctx.quadraticCurveTo(x + 3, y - 4, x + 6, y);
+          ctx.stroke();
+        }
+      } else if (index === 1) {
+        for (let firefly = 0; firefly < 7; firefly++) {
+          const x = (firefly * 83 + game.phase * (.035 + firefly % 2 * .012)) % width;
+          const y = ground * (.43 + (firefly % 3) * .07);
+          const glow = .35 + (Math.sin(timeRef.current / 260 + firefly) + 1) * .25;
+          ctx.fillStyle = `rgba(255,244,151,${glow})`;
+          ctx.beginPath();
+          ctx.arc(x, y, 1.5 + glow, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        for (let leaf = 0; leaf < 5; leaf++) {
+          const x = (leaf * 107 - game.phase * .07 + width * 2) % width;
+          const y = ground * (.2 + (leaf % 3) * .12) + Math.sin(timeRef.current / 500 + leaf) * 5;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(Math.sin(timeRef.current / 430 + leaf) * .65);
+          ctx.fillStyle = "rgba(255,207,129,.58)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 4, 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(112,67,65,.58)";
+          ctx.lineWidth = .7;
+          ctx.beginPath();
+          ctx.moveTo(-3, 0);
+          ctx.lineTo(3, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      drawRidge(palette.farHill, ground * .78, ground * .25, Math.max(190, width * .34), game.phase * .08);
+      drawRidge(palette.nearHill, ground * .9, ground * .15, Math.max(150, width * .27), game.phase * .18);
+      const haze = ctx.createLinearGradient(0, ground * .64, 0, ground);
+      haze.addColorStop(0, "rgba(255,255,255,0)");
+      haze.addColorStop(1, "rgba(255,238,190,.16)");
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, ground * .64, width, ground * .36);
+      ctx.restore();
+    };
+    const drawGround = (index: number, alpha: number) => {
+      const palette = SUNNY_WORLDS[index];
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const soil = ctx.createLinearGradient(0, ground, 0, height);
+      soil.addColorStop(0, palette.soilTop);
+      soil.addColorStop(1, palette.soilBottom);
+      ctx.fillStyle = soil;
+      ctx.fillRect(0, ground, width, height - ground);
+
+      ctx.fillStyle = "rgba(42,36,43,.26)";
+      ctx.fillRect(0, ground + 11, width, 3);
+      for (let band = 0; band < 2; band++) {
+        const y = ground + 24 + band * 23;
+        ctx.strokeStyle = band === 0 ? "rgba(255,208,139,.19)" : "rgba(20,25,34,.22)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x <= width; x += 32) {
+          const waveY = y + Math.sin((x + game.phase * .22 + band * 17) / 42) * 2;
+          if (x === 0) ctx.moveTo(x, waveY);
+          else ctx.lineTo(x, waveY);
+        }
+        ctx.stroke();
+      }
+      const rockOffset = (game.phase * .32) % 46;
+      for (let row = 0; row < 3; row++) {
+        for (let column = -2; column < width / 46 + 2; column++) {
+          const seed = Math.abs((column * 17 + row * 31) % 13);
+          const x = column * 46 - rockOffset + (row % 2) * 19;
+          const y = ground + 18 + row * 20 + seed % 7;
+          const radius = 1.5 + seed % 3;
+          ctx.fillStyle = seed % 2 ? "rgba(255,216,157,.28)" : "rgba(31,30,42,.27)";
+          ctx.beginPath();
+          ctx.ellipse(x, y, radius * 1.5, radius, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const turf = ctx.createLinearGradient(0, ground - 10, 0, ground + 7);
+      turf.addColorStop(0, palette.grass);
+      turf.addColorStop(.68, palette.grass);
+      turf.addColorStop(1, palette.nearHill);
+      ctx.fillStyle = turf;
+      ctx.fillRect(0, ground - 10, width, 18);
+      ctx.fillStyle = "rgba(240,255,173,.34)";
+      ctx.fillRect(0, ground - 10, width, 2);
+      ctx.strokeStyle = "rgba(235,255,175,.55)";
+      ctx.lineWidth = 1.5;
+      for (let tuft = -1; tuft < width / 28 + 2; tuft++) {
+        const x = tuft * 28 - (game.phase * .5) % 28;
+        const heightOffset = Math.abs(tuft * 7 % 5) + 3;
+        ctx.beginPath();
+        ctx.moveTo(x, ground - 8);
+        ctx.lineTo(x - 2, ground - 8 - heightOffset);
+        ctx.moveTo(x, ground - 8);
+        ctx.lineTo(x + 2, ground - 8 - heightOffset * .72);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
     const render = (time: number) => {
       if (!game.active) return;
       timeRef.current = time;
-      const dt = game.last ? Math.min((time - game.last) / 1000, 0.04) : 0;
-      game.last = time; game.score += dt * 50; game.speed = Math.min(360, 190 + game.score * .11); game.next -= dt; game.invuln = Math.max(0, game.invuln - dt);
+      const elapsed = game.last ? Math.min((time - game.last) / 1000, 0.04) : 0;
+      const dt = game.hit ? 0 : elapsed;
+      game.last = time;
+      if (game.hit) game.hitDuration += elapsed;
+      game.score += dt * 50; game.speed = Math.min(360, 190 + game.score * .11); game.phase += game.speed * dt; game.next -= dt;
       if (Math.floor(game.score) !== Math.floor(game.score - dt * 50)) setLiveScore(Math.floor(game.score));
       const autoWorld = getWorldIndex(game.score);
-      if (autoWorld !== game.world) { game.world = autoWorld; setWorldIndex(autoWorld); }
-      if (game.next <= 0) spawnPattern();
+      if (autoWorld !== game.world) {
+        game.worldFrom = game.world;
+        game.world = autoWorld;
+        game.worldBlend = 0;
+        game.worldNoticeAt = time;
+        setWorldIndex(autoWorld);
+      }
+      if (game.worldBlend < 1) {
+        game.worldBlend = Math.min(1, game.worldBlend + dt / 4);
+      }
+      const worldLayers = game.worldBlend < 1
+        ? [{ index: game.worldFrom, alpha: 1 - game.worldBlend }, { index: game.world, alpha: game.worldBlend }]
+        : [{ index: game.world, alpha: 1 }];
+      if (!game.hit && game.next <= 0) spawnPattern();
       const world = game.world;
-      ctx.fillStyle = SUNNY_WORLDS[world].sky; ctx.fillRect(0, 0, width, ground);
-      if (assets.sky.complete && assets.sky.naturalWidth) {
-        ctx.save();
-        if (world === 1) ctx.filter = "hue-rotate(67deg) saturate(.62) brightness(.76)";
-        if (world === 2) ctx.filter = "sepia(.58) saturate(1.35) hue-rotate(340deg)";
-        ctx.drawImage(assets.sky, 0, 0, assets.sky.naturalWidth, assets.sky.naturalHeight, 0, 0, width, ground + 28);
-        ctx.restore();
-      }
-      if (assets.clouds.complete && assets.clouds.naturalWidth) {
-        const cloudWidth = width * 1.08;
-        const cloudHeight = ground * .32;
-        const cloudOffset = (game.score * .06) % cloudWidth;
-        ctx.save();
-        ctx.globalAlpha = world === 1 ? .42 : .62;
-        for (let x = -cloudOffset; x < width + cloudWidth; x += cloudWidth) {
-          ctx.drawImage(assets.clouds, x, 0, cloudWidth, cloudHeight);
-          ctx.drawImage(assets.clouds, x + cloudWidth * .5, 5, cloudWidth, cloudHeight * .82);
-        }
-        ctx.restore();
-      }
-      ctx.fillStyle = SUNNY_WORLDS[world].tint; ctx.fillRect(0, 0, width, ground);
+      worldLayers.forEach(({ index, alpha }) => drawBackdrop(index, alpha));
       const houseSets = [
         [assets.strawHouse, assets.woodenHouse, assets.strawHouse],
         [assets.treeHouse, assets.plantHouse, assets.treeHouse],
         [assets.woodenHouse, assets.plantHouse, assets.strawHouse],
       ];
       game.houses.forEach((house) => {
-        const image = houseSets[world][house.kind % houseSets[world].length];
         house.x -= game.speed * dt * .12;
-        const destHeight = 104 * house.size;
-        const destWidth = image.naturalWidth ? destHeight * image.naturalWidth / image.naturalHeight : destHeight;
-        if (house.x < -destWidth) house.x = width + 90 + Math.random() * 170;
-        if (image.complete && image.naturalWidth) {
-          ctx.save(); ctx.globalAlpha = .98; ctx.shadowColor = "rgba(19,34,31,.32)"; ctx.shadowBlur = 9;
-          ctx.drawImage(image, house.x, ground - destHeight + 4, destWidth, destHeight); ctx.restore();
-        }
+        const destHeight = 110 * house.size;
+        const currentImage = houseSets[world][house.kind % houseSets[world].length];
+        const currentWidth = currentImage.naturalWidth && currentImage.naturalHeight ? destHeight * currentImage.naturalWidth / currentImage.naturalHeight : destHeight;
+        if (house.x < -currentWidth) house.x = width + 90 + Math.random() * 170;
+        worldLayers.forEach(({ index, alpha }) => {
+          const image = houseSets[index][house.kind % houseSets[index].length];
+          const destWidth = image.naturalWidth && image.naturalHeight ? destHeight * image.naturalWidth / image.naturalHeight : destHeight;
+          if (image.complete && image.naturalWidth) {
+            ctx.save(); ctx.globalAlpha = alpha * .98; ctx.shadowColor = "rgba(19,34,31,.32)"; ctx.shadowBlur = 9;
+            ctx.drawImage(image, house.x, ground - destHeight - 12, destWidth, destHeight); ctx.restore();
+          }
+        });
       });
       game.trees.forEach((tree) => {
         const scale = tree.size;
-        const image = world === 2 ? (tree.kind ? assets.palm : assets.bush) : (tree.kind ? assets.pine : assets.tree);
+        const getTreeImage = (index: number) => index === 2 ? (tree.kind ? assets.palm : assets.bush) : (tree.kind ? assets.pine : assets.tree);
+        const currentImage = getTreeImage(world);
         tree.x -= game.speed * dt * .2;
-        const treeWidth = image === assets.palm ? 79 * scale : image === assets.bush ? 46 * scale : image === assets.pine ? 82 * scale : 119 * scale;
-        const treeHeight = image === assets.palm ? 176 * scale : image === assets.bush ? 28 * scale : image === assets.pine ? 130 * scale : 111 * scale;
+        const treeWidth = (currentImage.naturalWidth || 46) * scale;
         if (tree.x < -treeWidth) tree.x = width + 36 + Math.random() * 150;
-        if (image.complete && image.naturalWidth) ctx.drawImage(image, tree.x, ground - treeHeight + 8, treeWidth, treeHeight);
+        worldLayers.forEach(({ index, alpha }) => {
+          const image = getTreeImage(index);
+          const imageWidth = (image.naturalWidth || 46) * scale;
+          const imageHeight = (image.naturalHeight || 28) * scale;
+          if (image.complete && image.naturalWidth) {
+            ctx.save(); ctx.globalAlpha = alpha;
+            ctx.drawImage(image, tree.x, ground - imageHeight, imageWidth, imageHeight);
+            ctx.restore();
+          }
+        });
       });
       game.plants.forEach((plant) => {
         const image = assets.bush;
-        const plantWidth = (46 + plant.kind * 8) * plant.size;
-        const plantHeight = (28 + plant.kind * 5) * plant.size;
+        const plantWidth = (image.naturalWidth || 46) * plant.size;
+        const plantHeight = (image.naturalHeight || 28) * plant.size;
         plant.x -= game.speed * dt * .32;
         if (plant.x < -plantWidth) plant.x = width + 24 + Math.random() * 110;
-        if (image.complete && image.naturalWidth) ctx.drawImage(image, plant.x, ground - plantHeight + 2, plantWidth, plantHeight);
+        if (image.complete && image.naturalWidth) ctx.drawImage(image, plant.x, ground - plantHeight, plantWidth, plantHeight);
       });
-      ctx.fillStyle = "#754a3a"; ctx.fillRect(0, ground, width, height - ground);
-      if (assets.tiles.complete && assets.tiles.naturalWidth) {
-        const tileSize = 32, tileOffset = (game.score * 1.1) % tileSize;
-        const soilTile = SUNNY_WORLDS[world].soil;
-        const grassTile = SUNNY_WORLDS[world].grass;
-        for (let x = -tileSize - tileOffset; x < width + tileSize; x += tileSize) {
-          ctx.drawImage(assets.tiles, soilTile[0], soilTile[1], 16, 16, x, ground + 8, tileSize, tileSize);
-          ctx.drawImage(assets.tiles, grassTile[0], grassTile[1], 16, 16, x, ground - 8, tileSize, tileSize);
-        }
-      } else {
-        ctx.fillStyle = "#7fc84d"; ctx.fillRect(0, ground, width, 8);
-      }
+      worldLayers.forEach(({ index, alpha }) => drawGround(index, alpha));
       game.vy += 1080 * dt; game.y = Math.min(ground - heroHeight, game.y + game.vy * dt);
       if (game.y >= ground - heroHeight && game.vy >= 0) { game.vy = 0; game.jumps = 0; }
+      const obstacleAccents = ["#ffe38b", "#b9ed9c", "#ffc28a"];
       obstacles.forEach((obstacle) => { obstacle.x -= game.speed * dt;
         const image = obstacle.kind === 0 ? assets.mushroom : obstacle.kind === 1 ? assets.rock : assets.crate;
-        if (image.complete && image.naturalWidth) ctx.drawImage(image, obstacle.x, ground - obstacle.height + 7, obstacle.width, obstacle.height);
+        ctx.save();
+        ctx.fillStyle = "rgba(29,35,43,.35)";
+        ctx.beginPath();
+        ctx.ellipse(obstacle.x + obstacle.width * .5, ground - 1, obstacle.width * .43, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (image.complete && image.naturalWidth) {
+          const sourceRatio = image.naturalWidth / image.naturalHeight;
+          const drawHeight = obstacle.height;
+          const drawWidth = Math.min(obstacle.width, drawHeight * sourceRatio);
+          ctx.shadowColor = obstacleAccents[world];
+          ctx.shadowBlur = 5;
+          ctx.filter = world === 1 ? "hue-rotate(25deg) saturate(1.12)" : world === 2 ? "sepia(.16) saturate(1.25)" : "none";
+          ctx.drawImage(image, obstacle.x + (obstacle.width - drawWidth) / 2, ground - drawHeight, drawWidth, drawHeight);
+        }
+        ctx.restore();
       });
       const heroX = 38;
-      const heroHit = { left: heroX + 10, right: heroX + heroWidth - 8, top: game.y + 7, bottom: game.y + heroHeight - 2 };
+      const heroHit = { left: heroX + heroWidth * .18, right: heroX + heroWidth * .82, top: game.y + heroHeight * .2, bottom: game.y + heroHeight - 2 };
       pickups.forEach((coin) => {
         coin.x -= game.speed * dt;
         if (coin.taken || coin.x < -30) { coin.taken = true; return; }
-        drawCoin(coin.x, coin.y);
-        const gemHit = { left: coin.x + 6, right: coin.x + 22, top: coin.y - 1, bottom: coin.y + 23 };
-        if (heroHit.right > gemHit.left && heroHit.left < gemHit.right && heroHit.bottom > gemHit.top && heroHit.top < gemHit.bottom) {
-          coin.taken = true; game.coins += 1; setCoins(game.coins); playTone(880, .07);
+        drawPickup(coin.x, coin.y, coin.type);
+        const bob = Math.sin((time + coin.x) / 120) * 3;
+        const pickupWidth = coin.type === "gem" ? gemWidth : coinWidth;
+        const pickupHeight = coin.type === "gem" ? gemHeight : coinHeight;
+        const pickupHit = { left: coin.x + pickupWidth * .18, right: coin.x + pickupWidth * .82, top: coin.y + bob, bottom: coin.y + bob + pickupHeight };
+        if (heroHit.right > pickupHit.left && heroHit.left < pickupHit.right && heroHit.bottom > pickupHit.top && heroHit.top < pickupHit.bottom) {
+          coin.taken = true;
+          if (coin.type === "gem") {
+            game.gems += 1;
+            setGems(game.gems);
+            playTone(1040, .1);
+          } else {
+            game.coins += 1;
+            setCoins(game.coins);
+            playTone(760, .07);
+          }
         }
       });
-      if (game.invuln <= 0 && obstacles.some((obstacle) => heroX + heroWidth - 4 > obstacle.x + 3 && heroX + 3 < obstacle.x + obstacle.width - 3 && game.y + heroHeight - 3 > ground - obstacle.height + 3)) {
-        game.active = false; game.over = true; setScore(Math.floor(game.score)); setPlaying(false); setPaused(false); playTone(160, .22, "sawtooth");
-        const nextBest = Math.max(best, Math.floor(game.score)); setBest(nextBest);
-        try { localStorage.setItem("gaurav-dino-best", String(nextBest)); } catch { /* Storage is optional. */ }
-        const nextBestCoins = Math.max(bestCoins, game.coins); setBestCoins(nextBestCoins);
-        try { localStorage.setItem("gaurav-dino-best-coins", String(nextBestCoins)); } catch { /* Record storage is optional. */ }
-        return;
+      const collidedObstacle = !game.hit && obstacles.find((obstacle) => {
+        const obstacleHit = { left: obstacle.x + obstacle.width * .18, right: obstacle.x + obstacle.width * .82, top: ground - obstacle.height + obstacle.height * .18, bottom: ground - obstacle.height * .08 };
+        return heroHit.right > obstacleHit.left && heroHit.left < obstacleHit.right && heroHit.bottom > obstacleHit.top && heroHit.top < obstacleHit.bottom;
+      });
+      if (collidedObstacle) {
+        game.hit = true;
+        game.hitDuration = 0;
+        playTone(160, .22, "sawtooth");
       }
       ctx.fillStyle = "rgba(50,39,34,.3)";
       ctx.fillStyle = "rgba(34,50,64,.26)";
       ctx.beginPath(); ctx.ellipse(heroX + heroWidth * .5, ground - 2, heroWidth * .32, 3, 0, 0, Math.PI * 2); ctx.fill();
-      if (game.invuln <= 0 || Math.floor(time / 100) % 2 === 0) drawHero(heroX, game.y, time, game.y < ground - heroHeight - 1);
+      if (game.hit) {
+        const hitProgress = Math.min(game.hitDuration / HIT_DURATION, 1);
+        const hitLift = Math.sin(hitProgress * Math.PI) * 18;
+        ctx.save();
+        ctx.translate(heroX + heroWidth / 2, game.y + heroHeight / 2 - hitLift);
+        ctx.rotate(Math.sin(hitProgress * Math.PI) * .65);
+        drawHero(-heroWidth / 2 + hitProgress * 8, -heroHeight / 2, time, true);
+        ctx.restore();
+        drawImpact(heroX + heroWidth * .82, ground - 20, hitProgress);
+        if (game.hitDuration >= HIT_DURATION) {
+          finishRun();
+          return;
+        }
+      } else {
+        drawHero(heroX, game.y, time, game.y < ground - heroHeight - 1);
+      }
+      const noticeElapsed = time - game.worldNoticeAt;
+      if (game.worldNoticeAt > 0 && noticeElapsed < 2600) {
+        const fadeIn = Math.min(1, noticeElapsed / 260);
+        const fadeOut = Math.min(1, (2600 - noticeElapsed) / 500);
+        const noticeAlpha = fadeIn * fadeOut;
+        const noticeWidth = Math.min(width - 28, 310);
+        const noticeX = (width - noticeWidth) / 2;
+        const noticeY = 37 - (1 - fadeIn) * 12;
+        ctx.save();
+        ctx.globalAlpha = noticeAlpha;
+        ctx.fillStyle = "rgba(19,31,42,.78)";
+        ctx.strokeStyle = obstacleAccents[world];
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(noticeX, noticeY - 16, noticeWidth, 36, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = obstacleAccents[world];
+        ctx.font = "bold 9px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`WORLD ${world + 1}  ·  ${SUNNY_WORLDS[world].name.toUpperCase()}`, width / 2, noticeY - 2);
+        ctx.fillStyle = "#fff4d5";
+        ctx.font = "8px monospace";
+        ctx.fillText("NEW ROUTE DISCOVERED", width / 2, noticeY + 10);
+        ctx.restore();
+      }
       ctx.fillStyle = "#fff4c7"; ctx.font = "bold 12px monospace"; ctx.fillText(`SCORE ${String(Math.floor(game.score)).padStart(5, "0")}`, width - 123, 21);
       frame = requestAnimationFrame(render);
     };
     frame = requestAnimationFrame(render);
-    return () => { game.active = false; game.initialized = true; cancelAnimationFrame(frame); };
+    return () => {
+      game.active = false;
+      game.initialized = true;
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", resizeCanvas);
+    };
   }, [playing, paused, runId]);
 
   const jump = () => {
     const game = state.current;
-    const canvas = canvasRef.current;
-    const height = canvas?.clientHeight ?? 288;
-    const ground = Math.round(height * .78);
     if (playing && !paused && game.jumps < 2) {
       game.vy = -430;
       game.jumps += 1;
@@ -1436,7 +1829,6 @@ function MiniDinoGame() {
 
   return (
     <section id="mini-game" className="relative py-24 border-t border-white/[0.05] game-section">
-      <SectionArtwork tone="amber" placement="left" />
       <div className="relative z-10 max-w-6xl mx-auto px-6"><FadeIn>
         <div className="grid lg:grid-cols-[1fr_320px] gap-10 items-end mb-8">
           <div>
@@ -1446,7 +1838,7 @@ function MiniDinoGame() {
               {SUNNY_WORLDS.map((world, index) => {
                 const stageState = index < worldIndex ? "complete" : index === worldIndex ? "active" : "upcoming";
                 return (
-                  <div key={world.name} className="world-stage" data-state={stageState} aria-current={stageState === "active" ? "step" : undefined}>
+                  <div key={world.name} className="world-stage" data-world={`world-${index + 1}`} data-state={stageState} aria-current={stageState === "active" ? "step" : undefined}>
                     <span className="world-stage-number">{String(index + 1).padStart(2, "0")}</span>
                     <span className="world-stage-copy"><strong>{world.name}</strong><small>{world.range} points</small></span>
                   </div>
@@ -1467,18 +1859,30 @@ function MiniDinoGame() {
         <div className="rounded-[1.5rem] border border-white/[0.12] game-frame p-4 sm:p-6">
           <div className="game-hud mb-3 flex items-center justify-between gap-3 rounded-xl px-4 py-3">
             <div className="flex items-center gap-3"><span className="game-live-dot" /><span className="text-sm font-bold tracking-wide text-white">WORLD {worldIndex + 1}-1</span><span className="hidden sm:inline text-xs text-white/70">{SUNNY_WORLDS[worldIndex].name.toUpperCase()}</span></div>
-            <div className="flex items-center gap-4 text-xs font-bold tracking-wider text-white/90"><span>SCORE <b className="text-amber-200">{String(playing ? liveScore : score).padStart(5, "0")}</b></span><span className="inline-flex items-center gap-1.5"><Coins size={16} className="text-amber-300" />{String(coins).padStart(2, "0")}</span></div>
+            <div className="flex items-center gap-3 text-xs font-bold tracking-wider text-white/90"><span>SCORE <b className="text-amber-200">{String(playing ? liveScore : score).padStart(5, "0")}</b></span><span className="inline-flex items-center gap-1.5" aria-label={`${coins} coins`}><Coins size={16} className="text-amber-300" />{String(coins).padStart(2, "0")}</span><span className="inline-flex items-center gap-1.5" aria-label={`${gems} gems`}><Gem size={15} className="text-fuchsia-300" />{String(gems).padStart(2, "0")}</span></div>
           </div>
           <div className="game-screen relative overflow-hidden rounded-xl border-4 border-[#243653]">
-            <canvas ref={canvasRef} tabIndex={0} onPointerDown={() => { canvasRef.current?.focus(); if (playing) jump(); }} onKeyDown={(event) => { if ((event.code === "Space" || event.code === "ArrowUp") && !event.repeat) { event.preventDefault(); jump(); } if (event.code === "KeyP" && !event.repeat) { event.preventDefault(); setPaused((value) => !value); } }} className="game-canvas block w-full h-64 sm:h-72 touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200" aria-keyshortcuts="Space ArrowUp P" data-tooltip="Sunny Land game — jump twice before landing, P to pause. Collect gems and dodge obstacles." aria-label="Sunny Land pixel platform runner. Focus this game and press Space or Arrow Up to jump twice before landing, P to pause, or tap the canvas. Collect gems and avoid obstacles." />
-            {!playing && <div className="game-start-overlay absolute inset-0 flex flex-col items-center justify-center gap-3"><span className="game-start-kicker">GAURAV'S BONUS LEVEL</span><p className="game-overlay-label">{state.current.over ? `RUN OVER · SCORE ${String(score).padStart(5, "0")}` : "READY, PLAYER ONE?"}</p><button onClick={() => { setScore(0); setCoins(0); setLiveScore(0); state.current.over = false; state.current.initialized = false; setPaused(false); setRunId((id) => id + 1); setPlaying(true); requestAnimationFrame(() => canvasRef.current?.focus()); }} className="inline-flex min-h-12 items-center gap-2 rounded-lg border-b-4 border-[#a34c17] bg-[#ffca3a] px-6 py-3 text-sm font-black uppercase tracking-wide text-[#382514] shadow-lg transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><Play size={18} />{state.current.over ? "Play again" : "Start game"}</button></div>}
+            <canvas ref={canvasRef} tabIndex={0} onPointerDown={() => { canvasRef.current?.focus(); if (playing) jump(); }} onKeyDown={(event) => {
+              const isJumpKey = event.code === "Space" || event.code === "ArrowUp";
+              const isPauseKey = event.code === "KeyP";
+              if ((!isJumpKey && !isPauseKey) || event.altKey || event.ctrlKey || event.metaKey || (isPauseKey && event.shiftKey)) return;
+              event.preventDefault();
+              event.stopPropagation();
+              if (event.repeat) return;
+              if (isJumpKey) jump();
+              else setPaused((value) => !value);
+            }} className="game-canvas block w-full h-64 sm:h-72 touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200" aria-keyshortcuts="Space ArrowUp P" data-tooltip="Sunny Land game — jump twice before landing, P to pause. Collect coins and gems, avoid obstacles." aria-label="Sunny Land pixel platform runner. Focus this game and press Space or Arrow Up to jump twice before landing, P to pause, or tap the canvas. Collect coins and gems, and avoid obstacles." />
+            {!playing && <div className="game-start-overlay absolute inset-0 flex flex-col items-center justify-center gap-3"><span className="game-start-kicker">GAURAV'S BONUS LEVEL</span><p className="game-overlay-label">{state.current.over ? `RUN OVER · SCORE ${String(score).padStart(5, "0")}` : "READY, PLAYER ONE?"}</p><button onClick={() => { setScore(0); setCoins(0); setGems(0); setLiveScore(0); state.current.over = false; state.current.initialized = false; setPaused(false); setRunId((id) => id + 1); setPlaying(true); requestAnimationFrame(() => canvasRef.current?.focus()); }} className="inline-flex min-h-12 items-center gap-2 rounded-lg border-b-4 border-[#a34c17] bg-[#ffca3a] px-6 py-3 text-sm font-black uppercase tracking-wide text-[#382514] shadow-lg transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><Play size={18} />{state.current.over ? "Play again" : "Start game"}</button></div>}
             {playing && paused && <div className="absolute inset-0 flex items-center justify-center bg-slate-950/60"><span className="game-overlay-label rounded-lg border border-white/25 bg-slate-950/80 px-5 py-3">PAUSED · PRESS P TO RESUME</span></div>}
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/85"><span>Best run <strong className="text-amber-200">{String(best).padStart(5, "0")}</strong></span><span className="inline-flex items-center gap-2"><Coins size={17} className="text-amber-300" />{bestCoins} coins in one run</span></div>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/85"><span>Best run <strong className="text-amber-200">{String(best).padStart(5, "0")}</strong></span><span className="inline-flex items-center gap-2"><Coins size={17} className="text-amber-300" />{bestCoins} coins</span><span className="inline-flex items-center gap-2"><Gem size={16} className="text-fuchsia-300" />{bestGems} gems in one run</span></div>
             <div className="flex flex-wrap gap-2"><button onClick={jump} disabled={!playing || paused} className="inline-flex min-h-11 items-center gap-2 rounded-lg border-b-4 border-[#a34c17] bg-[#ffca3a] px-5 text-sm font-black text-[#382514] disabled:opacity-45"><ChevronRight size={18} className="-rotate-90" />Jump</button>{playing && <button onClick={() => setPaused((value) => !value)} aria-pressed={paused} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/20 bg-slate-950/55 px-4 text-sm font-semibold text-white">{paused ? <Play size={16} /> : <Pause size={16} />}{paused ? "Resume" : "Pause"}</button>}<button onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? "Enable platformer music and sound effects" : "Mute platformer music and sound effects"} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/20 bg-slate-950/55 px-4 text-sm font-semibold text-white">{muted ? <VolumeX size={17} /> : <Volume2 size={17} />}{muted ? "Audio off" : "Audio on"}</button><a href="#main-content" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/20 px-4 text-sm font-semibold text-white/90 hover:bg-white/10"><Home size={17} />Exit</a></div>
           </div>
-          <p className="mt-3 text-sm text-white/65">Space or ↑ to jump twice before landing · P to pause · tap the screen or Jump. Sound is off until enabled.</p>
+          <div className="game-nudges">
+            <p><strong>Quick nudge:</strong> A second jump is available before landing. Coins are easy to reach; the pink gems sit higher for a bonus challenge.</p>
+            <p>Space / ↑ to jump · P to pause · tap the screen or use Jump. Audio starts off.</p>
+          </div>
         </div>
       </FadeIn></div>
     </section>
@@ -1503,7 +1907,6 @@ function Contact() {
 
   return (
     <section id="contact" className="relative py-28 border-t border-white/[0.05]">
-      <SectionArtwork tone="cyan" placement="low-right" />
       <div className="relative z-10 max-w-6xl mx-auto px-6">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-24">
           <FadeIn>
@@ -1548,9 +1951,9 @@ function Contact() {
             {status === "ready" ? (
               <div className="flex flex-col items-start justify-center h-full py-12" role="status" aria-live="polite">
                 <div className="flex items-center gap-2 mb-4">
-                  <span className="size-2 rounded-full bg-green-400" />
+                  <span className="size-2 rounded-full bg-[#25d366]" />
                   <span
-                    className="text-sm text-green-400"
+                    className="text-sm text-[#25d366]"
                     style={{ fontFamily: "JetBrains Mono, monospace" }}
                   >
                     Email draft ready
@@ -1564,7 +1967,7 @@ function Contact() {
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="contact-form space-y-5">
                 {(
                   [
                     { key: "name", label: "Name", type: "text", placeholder: "Your name", autoComplete: "name" },
@@ -1615,7 +2018,7 @@ function Contact() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-3 bg-foreground text-background text-sm font-medium rounded-lg hover:bg-foreground/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full min-h-12 py-3 bg-[#1ed760] text-[#0f1115] text-sm font-bold rounded-lg hover:bg-[#25d366] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   Open email app
@@ -1632,20 +2035,11 @@ function Contact() {
 // ─── Footer ──────────────────────────────────────────────────────────────────
 
 function Footer() {
-  const [footerHello, setFooterHello] = useState(false);
   return (
     <footer className="site-footer relative overflow-hidden border-t border-white/[0.08]">
-      <div className="footer-world-scene max-w-6xl mx-auto px-6">
+      <div className="max-w-6xl mx-auto px-6 py-10">
         <div className="footer-message"><h2 className="footer-kicker">QUEST COMPLETE</h2><p>Thanks for exploring my little corner of the web.</p><a href="#main-content" className="footer-return-link">Back to the start <ChevronRight size={15} className="-rotate-90" /></a></div>
-        <div className="footer-island footer-island-village">
-          <span className="footer-island-grass" />
-          <img className="footer-house" src="/game/sunnyland/environment/Props/straw-house.png" alt="" loading="lazy" />
-          <img className="footer-tree" src="/game/sunnyland/environment/Props/tree.png" alt="" loading="lazy" />
-          <span className="footer-friend-wrap"><span className={`footer-friend-bubble ${footerHello ? "footer-friend-bubble-open" : ""}`} aria-live="polite">{footerHello ? "See you soon!" : "Psst… hi!"}</span><button type="button" aria-label="Toggle Foxy’s greeting" data-tooltip="Foxy — tap to say hello or goodbye." aria-pressed={footerHello} className="footer-friend" onClick={() => setFooterHello((value) => !value)} /></span>
-          <span className="footer-island-rock" />
-        </div>
       </div>
-      <div className="footer-ground-strip" aria-hidden="true" />
       <div className="footer-meta max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
         <span
           className="text-xs text-muted-foreground/50"
@@ -1681,7 +2075,7 @@ function Footer() {
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-background text-foreground" style={{ fontFamily: "DM Sans, sans-serif" }}>
+    <div className="site-shell min-h-screen text-foreground" style={{ fontFamily: "DM Sans, sans-serif" }}>
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <Nav />
       <main id="main-content" tabIndex={-1}>
