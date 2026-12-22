@@ -8,6 +8,7 @@ import {
   Menu,
   X,
   Mail,
+  Check,
   ChevronDown,
   ChevronRight,
   Database,
@@ -57,6 +58,19 @@ const SKILL_GROUPS = [
   { label: "Data & infrastructure", items: ["MongoDB", "PostgreSQL", "Redis", "Docker", "Git"] },
   { label: "Linux & systems", items: ["Linux CLI", "Bash & shell scripting", "Processes & services", "File permissions"] },
   { label: "Enterprise automation", items: ["Power Automate", "SharePoint", "Microsoft Graph API", "SAP integrations"] },
+];
+
+const CONTACT_PROJECT_TYPES = [
+  { value: "ai", label: "AI & LLM systems", detail: "RAG, agents, or AI workflows", icon: Cpu },
+  { value: "backend", label: "Backend & APIs", detail: "Services, data, and integrations", icon: Database },
+  { value: "automation", label: "Workflow automation", detail: "Connected tools and processes", icon: Zap },
+  { value: "other", label: "Something else", detail: "A question or idea to explore", icon: Globe },
+];
+
+const CONTACT_TIMELINES = [
+  { value: "soon", label: "As soon as practical", detail: "I have a project ready to discuss." },
+  { value: "1-3-months", label: "Within the next few months", detail: "I am planning ahead." },
+  { value: "exploring", label: "Just exploring", detail: "No fixed timeline yet." },
 ];
 
 const HERO_SLIDES = [
@@ -418,10 +432,10 @@ function BrandMark({ className = "" }: { className?: string }) {
       fill="none"
       className={className}
     >
-      <circle cx="29" cy="32" r="25" fill="#fbbf24" />
-      <path d="M29 32 56 16v32L29 32Z" fill="var(--background, #101526)" />
-      <rect x="35" y="17" width="5" height="5" fill="#090a10" />
-      <rect x="57" y="28" width="4" height="4" fill="#fbbf24" />
+      <circle cx="29" cy="32" r="25" fill="#2f63d8" />
+      <path d="M29 32 56 16v32L29 32Z" fill="var(--background, #e1e5ea)" />
+      <rect x="35" y="17" width="5" height="5" fill="#17243b" />
+      <rect x="57" y="28" width="4" height="4" fill="#15988f" />
     </svg>
   );
 }
@@ -593,7 +607,7 @@ function Nav() {
           : ""
       }`}
     >
-      <nav aria-label="Primary navigation" className="max-w-6xl mx-auto px-6 h-16 sm:h-[68px] flex items-center justify-between">
+      <nav aria-label="Primary navigation" className="max-w-7xl mx-auto px-6 h-16 sm:h-[68px] flex items-center justify-between">
         <a
           href="#"
           data-tooltip="Gaurav Bhati — return to the top of the page."
@@ -680,23 +694,8 @@ function Hero() {
   return (
     <section className="relative min-h-[calc(100svh-5rem)] flex flex-col justify-center overflow-hidden">
       <div aria-hidden="true" className="hero-art absolute inset-0 pointer-events-none" />
-      <div className="relative mx-auto w-full max-w-6xl px-6 pt-28 pb-16">
-        <div className="relative z-10">
-        <motion.div
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="inline-flex items-center gap-2 mb-10 px-3 py-1.5 rounded-full border border-white/[0.08] bg-white/[0.03]"
-        >
-          <span className="size-2 rounded-full bg-teal-300 animate-pulse shadow-[0_0_12px_rgba(103,232,249,.8)]" />
-          <span
-            className="text-sm text-muted-foreground"
-            style={{ fontFamily: "JetBrains Mono, monospace" }}
-          >
-            AI ENGINEERING · BACKEND · AUTOMATION
-          </span>
-        </motion.div>
-
+      <div className="hero-layout relative mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pt-28 pb-16 lg:pt-16 lg:pb-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,.85fr)]">
+        <div className="relative z-10 min-w-0">
         <motion.h1
           initial={{ opacity: 1, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -782,7 +781,7 @@ function Hero() {
         >
           <a
             href="#projects"
-            className="inline-flex min-h-12 items-center gap-2 rounded-lg border-b-4 border-[#167b3a] bg-[#1ed760] px-5 py-3 text-sm font-black text-[#0f1115] transition-transform hover:-translate-y-0.5"
+            className="button-primary inline-flex min-h-12 items-center gap-2 rounded-lg px-5 py-3 text-sm font-bold transition-transform hover:-translate-y-0.5"
           >
             View projects
             <ChevronRight size={18} />
@@ -795,13 +794,13 @@ function Hero() {
             className="resume-cta inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold transition-all"
           >
             <span className="resume-cta-icon"><FileText size={18} /></span>
-            <span className="grid text-left"><span>Resume</span><small>CAREER QUEST</small></span>
+            <span className="grid text-left"><span>Resume</span><small>VIEW PDF</small></span>
           </a>
           <a
             href="https://github.com/gauravbhati2099"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/10 text-sm font-medium rounded-full hover:border-white/20 hover:bg-white/[0.03] transition-all"
+            className="hero-secondary-link inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-full transition-all"
           >
             <Github size={18} />
             GitHub
@@ -810,28 +809,34 @@ function Hero() {
             href="https://linkedin.com/in/gauravbhati2099"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 border border-white/10 text-sm font-medium rounded-full hover:border-white/20 hover:bg-white/[0.03] transition-all"
+            className="hero-secondary-link inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-full transition-all"
           >
             <Linkedin size={18} />
             LinkedIn
           </a>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.4 }}
-          className="mt-12 flex items-center gap-3"
-        >
-          <div className="w-px h-10 bg-white/[0.08]" />
-          <span
-            className="text-sm text-white/45"
-            style={{ fontFamily: "JetBrains Mono, monospace" }}
-          >
-            scroll
-          </span>
-        </motion.div>
         </div>
+        <aside className="hero-system-card relative z-10" aria-label="AI system workflow overview">
+          <div className="hero-system-card-header">
+            <span className="hero-system-kicker"><span aria-hidden="true" /> SYSTEMS IN PRACTICE</span>
+            <span className="hero-system-index">01 — 04</span>
+          </div>
+          <h2>From request<br />to reliable answer.</h2>
+          <p className="hero-system-intro">A practical stack for AI that can retrieve, reason, and respond.</p>
+          <ol className="hero-system-flow">
+            <li><span className="hero-system-step">01</span><span><strong>Understand</strong><small>FastAPI · validated input</small></span><Layers size={17} aria-hidden="true" /></li>
+            <li><span className="hero-system-step">02</span><span><strong>Orchestrate</strong><small>LangGraph · tool routing</small></span><Cpu size={17} aria-hidden="true" /></li>
+            <li><span className="hero-system-step">03</span><span><strong>Retrieve context</strong><small>MongoDB · Redis memory</small></span><Database size={17} aria-hidden="true" /></li>
+            <li><span className="hero-system-step">04</span><span><strong>Deliver</strong><small>Traceable, useful output</small></span><Zap size={17} aria-hidden="true" /></li>
+          </ol>
+          <div className="hero-system-metric">
+            <span className="hero-system-metric-value">&lt;100<span>ms</span></span>
+            <span className="hero-system-metric-copy"><strong>Memory retrieval</strong><small>Redis-cached project result</small></span>
+            <span className="hero-system-metric-indicator" aria-hidden="true" />
+          </div>
+          <div className="hero-system-card-footer"><span>BUILT FOR REAL WORKFLOWS</span><span>AI / BACKEND / DATA</span></div>
+        </aside>
       </div>
     </section>
   );
@@ -841,8 +846,8 @@ function Hero() {
 
 function Skills() {
   return (
-    <section id="skills" className="relative py-20 sm:py-24 border-t border-white/[0.05]">
-      <div className="relative z-10 max-w-6xl mx-auto px-6">
+    <section id="skills" className="relative py-20 sm:py-24 lg:py-10 border-t border-white/[0.05]">
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
         <FadeIn>
           <SectionLabel>Skills</SectionLabel>
           <h2
@@ -897,8 +902,8 @@ function Skills() {
 
 function Experience() {
   return (
-    <section id="experience" className="relative py-20 sm:py-24 border-t border-white/[0.05]">
-      <div className="relative z-10 max-w-6xl mx-auto px-6">
+    <section id="experience" className="relative py-20 sm:py-24 lg:py-10 border-t border-white/[0.05]">
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
         <FadeIn>
           <SectionLabel>Experience</SectionLabel>
           <h2
@@ -912,7 +917,7 @@ function Experience() {
         <div className="space-y-4">
           {EXPERIENCE.map((exp, index) => (
             <FadeIn key={exp.id} delay={index * 0.06}>
-              <article className="experience-entry grid gap-5 border-t border-white/[0.1] py-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+              <article className="experience-entry grid gap-5 border-t border-white/[0.1] py-6 lg:py-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
                 <div>
                   <h3 className="text-lg font-semibold text-foreground" style={{ fontFamily: "Onest, sans-serif" }}>{exp.role}</h3>
                   <p className="mt-1 text-sm text-muted-foreground">{exp.company}</p>
@@ -1042,8 +1047,8 @@ function Projects() {
   const additionalProjects = PROJECTS.filter((project) => !FEATURED_PROJECT_IDS.includes(project.id));
 
   return (
-    <section id="projects" className="relative py-20 sm:py-24 border-t border-white/[0.05]">
-      <div className="relative z-10 max-w-6xl mx-auto px-6">
+    <section id="projects" className="relative py-20 sm:py-24 lg:py-10 border-t border-white/[0.05]">
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
         <FadeIn>
           <SectionLabel>Projects</SectionLabel>
           <h2
@@ -1064,9 +1069,9 @@ function Projects() {
           <ProjectSlideshow projects={featuredProjects} />
         </FadeIn>
 
-        <div className="mt-14">
+        <div className="mt-14 lg:mt-8">
           <h3 className="mb-5 text-xl font-bold text-foreground" style={{ fontFamily: "Onest, sans-serif" }}>More projects</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="more-projects-grid grid gap-3 sm:grid-cols-2">
             {additionalProjects.map((project) => (
               <article key={project.id} className="project-brief">
                 <p className="project-brief-category">{project.category}</p>
@@ -1115,8 +1120,8 @@ function ArchNode({
 
 function Architecture() {
   return (
-    <section id="architecture" className="relative py-20 sm:py-24 border-t border-white/[0.05]">
-      <div className="relative z-10 max-w-6xl mx-auto px-6">
+    <section id="architecture" className="relative py-20 sm:py-24 lg:py-10 border-t border-white/[0.05]">
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
         <FadeIn>
           <SectionLabel>Architecture</SectionLabel>
           <div className="flex flex-wrap items-end justify-between gap-6 mb-7">
@@ -1828,8 +1833,8 @@ function MiniDinoGame() {
   const pointsToNextWorld = currentWorld.end === null ? null : Math.max(0, currentWorld.end - worldScore);
 
   return (
-    <section id="mini-game" className="relative py-24 border-t border-white/[0.05] game-section">
-      <div className="relative z-10 max-w-6xl mx-auto px-6"><FadeIn>
+    <section id="mini-game" className="relative py-24 lg:py-10 border-t border-white/[0.05] game-section">
+      <div className="relative z-10 max-w-7xl mx-auto px-6"><FadeIn>
         <div className="grid lg:grid-cols-[1fr_320px] gap-10 items-end mb-8">
           <div>
             <SectionLabel>Bonus level</SectionLabel>
@@ -1890,13 +1895,23 @@ function MiniDinoGame() {
 }
 
 function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState({ projectType: "", timeline: "", name: "", email: "", message: "" });
+  const [step, setStep] = useState(0);
   const [status, setStatus] = useState<FormStatus>("idle");
+  const prefersReducedMotion = useReducedMotion();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const subject = `Portfolio message from ${form.name.trim()}`;
-    const body = `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\n\n${form.message.trim()}`;
+    const subject = `Portfolio inquiry: ${form.projectType}`;
+    const body = [
+      "Hi Gaurav,",
+      "",
+      `I'm interested in: ${form.projectType}`,
+      `Timeline: ${form.timeline}`,
+      `Name: ${form.name.trim()}`,
+      `Email: ${form.email.trim()}`,
+      form.message.trim() ? `\nA little more context:\n${form.message.trim()}` : "",
+    ].filter(Boolean).join("\n");
     const mailto = `mailto:gauravbhati2099@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setStatus("ready");
     window.location.assign(mailto);
@@ -1906,9 +1921,9 @@ function Contact() {
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
   return (
-    <section id="contact" className="relative py-28 border-t border-white/[0.05]">
-      <div className="relative z-10 max-w-6xl mx-auto px-6">
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24">
+    <section id="contact" className="contact-section relative py-32 sm:py-36 lg:py-16 border-t border-white/[0.05]">
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
+        <div className="grid items-center lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)] gap-16 lg:gap-16">
           <FadeIn>
             <SectionLabel>Contact</SectionLabel>
             <h2
@@ -1923,8 +1938,7 @@ function Contact() {
               className="text-muted-foreground leading-relaxed max-w-sm mb-10"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
-              For questions about AI systems, backend work, or this portfolio,
-              send me a message.
+              Tell me a little about what you have in mind. A few quick questions will shape a ready-to-send email.
             </p>
             <div className="flex flex-col gap-4">
               {[
@@ -1949,7 +1963,7 @@ function Contact() {
 
           <FadeIn delay={0.12}>
             {status === "ready" ? (
-              <div className="flex flex-col items-start justify-center h-full py-12" role="status" aria-live="polite">
+              <div className="contact-quiz-complete flex flex-col items-start justify-center h-full py-12" role="status" aria-live="polite">
                 <div className="flex items-center gap-2 mb-4">
                   <span className="size-2 rounded-full bg-[#25d366]" />
                   <span
@@ -1963,66 +1977,127 @@ function Contact() {
                   className="text-muted-foreground text-sm"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
-                  Your email app should open with the message details. It has not been sent yet; press Send in your email app. If it did not open, email me at <a className="text-foreground underline underline-offset-4" href="mailto:gauravbhati2099@gmail.com">gauravbhati2099@gmail.com</a>.
+                  Your email app should open with your answers prefilled. The message has not been sent yet; press Send in your email app. If it did not open, email me at <a className="text-foreground underline underline-offset-4" href="mailto:gauravbhati2099@gmail.com">gauravbhati2099@gmail.com</a>.
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="contact-form space-y-5">
-                {(
-                  [
-                    { key: "name", label: "Name", type: "text", placeholder: "Your name", autoComplete: "name" },
-                    { key: "email", label: "Email", type: "email", placeholder: "you@company.com", autoComplete: "email" },
-                  ] as const
-                ).map(({ key, label, type, placeholder, autoComplete }) => (
-                  <div key={key}>
-                    <label
-                      htmlFor={`contact-${key}`}
-                      className="text-xs text-muted-foreground mb-2 block tracking-widest uppercase"
-                      style={{ fontFamily: "JetBrains Mono, monospace" }}
-                    >
-                      {label}
-                    </label>
-                    <input
-                      id={`contact-${key}`}
-                      name={key}
-                      type={type}
-                      autoComplete={autoComplete}
-                      required
-                      value={form[key]}
-                      onChange={set(key)}
-                      placeholder={placeholder}
-                      className="w-full px-4 py-3 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm text-foreground placeholder-muted-foreground/40 focus:outline-none focus:border-white/[0.18] transition-colors"
-                      style={{ fontFamily: "DM Sans, sans-serif" }}
-                    />
+              <form onSubmit={handleSubmit} className="contact-form contact-quiz space-y-5">
+                <div className="contact-quiz-progress">
+                  <div className="contact-quiz-progress-label">
+                    <span>QUICK INTRO</span>
+                    <span>STEP {String(step + 1).padStart(2, "0")} / 03</span>
                   </div>
-                ))}
-                <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="text-xs text-muted-foreground mb-2 block tracking-widest uppercase"
-                    style={{ fontFamily: "JetBrains Mono, monospace" }}
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    required
-                    rows={5}
-                    value={form.message}
-                    onChange={set("message")}
-                    placeholder="What are you working on?"
-                    className="w-full px-4 py-3 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm text-foreground placeholder-muted-foreground/40 focus:outline-none focus:border-white/[0.18] transition-colors resize-none"
-                    style={{ fontFamily: "DM Sans, sans-serif" }}
-                  />
+                  <div className="contact-quiz-progress-track" role="progressbar" aria-label="Contact form progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1}>
+                    <span style={{ width: `${((step + 1) / 3) * 100}%` }} />
+                  </div>
                 </div>
-                <button
-                  type="submit"
-                  className="w-full min-h-12 py-3 bg-[#1ed760] text-[#0f1115] text-sm font-bold rounded-lg hover:bg-[#25d366] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  style={{ fontFamily: "DM Sans, sans-serif" }}
-                >
-                  Open email app
-                </button>
+
+                {(form.projectType || form.timeline) && (
+                  <div className="contact-quiz-answers" aria-label="Selected answers">
+                    {form.projectType && <span><small>PROJECT</small><strong>{form.projectType}</strong></span>}
+                    {form.timeline && <span><small>TIMELINE</small><strong>{form.timeline}</strong></span>}
+                  </div>
+                )}
+
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={step}
+                    className="contact-quiz-step"
+                    role="group"
+                    aria-labelledby="contact-quiz-question"
+                    aria-live="polite"
+                    initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, x: -10 }}
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+                  >
+                    <div className="contact-quiz-heading">
+                      <h3 id="contact-quiz-question">
+                        {step === 0 ? "What are you looking to build?" : step === 1 ? "When are you hoping to start?" : "How can I get back to you?"}
+                      </h3>
+                      <p>
+                        {step === 0 ? "Choose the closest fit — we can figure out the details together." : step === 1 ? "A rough idea is all I need." : "Share your contact details and any context you think would help."}
+                      </p>
+                    </div>
+
+                    {step === 0 && (
+                      <div className="contact-quiz-options" role="group" aria-label="Project type">
+                        {CONTACT_PROJECT_TYPES.map(({ label, detail, icon: Icon }) => (
+                          <button
+                            key={label}
+                            type="button"
+                            className={`contact-quiz-choice ${form.projectType === label ? "contact-quiz-choice-selected" : ""}`}
+                            aria-pressed={form.projectType === label}
+                            onClick={() => {
+                              setForm((current) => ({ ...current, projectType: label }));
+                              setStep(1);
+                            }}
+                          >
+                            <span className="contact-quiz-choice-icon"><Icon size={18} aria-hidden="true" /></span>
+                            <span className="contact-quiz-choice-copy"><strong>{label}</strong><small>{detail}</small></span>
+                            <span className="contact-quiz-choice-mark" aria-hidden="true">{form.projectType === label && <Check size={15} />}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {step === 1 && (
+                      <div className="contact-quiz-options contact-quiz-options-timeline" role="group" aria-label="Project timeline">
+                        {CONTACT_TIMELINES.map(({ label, detail }, index) => (
+                          <button
+                            key={label}
+                            type="button"
+                            className={`contact-quiz-choice ${form.timeline === label ? "contact-quiz-choice-selected" : ""}`}
+                            aria-pressed={form.timeline === label}
+                            onClick={() => {
+                              setForm((current) => ({ ...current, timeline: label }));
+                              setStep(2);
+                            }}
+                          >
+                            <span className="contact-quiz-choice-icon contact-quiz-choice-number">{String(index + 1).padStart(2, "0")}</span>
+                            <span className="contact-quiz-choice-copy"><strong>{label}</strong><small>{detail}</small></span>
+                            <span className="contact-quiz-choice-mark" aria-hidden="true">{form.timeline === label && <Check size={15} />}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {step === 2 && (
+                      <div className="contact-quiz-fields">
+                        <div className="contact-quiz-name-email">
+                          <div>
+                            <label htmlFor="contact-name">Name</label>
+                            <input id="contact-name" name="name" type="text" autoComplete="name" required value={form.name} onChange={set("name")} placeholder="Your name" />
+                          </div>
+                          <div>
+                            <label htmlFor="contact-email">Email</label>
+                            <input id="contact-email" name="email" type="email" autoComplete="email" required value={form.email} onChange={set("email")} placeholder="you@company.com" />
+                          </div>
+                        </div>
+                        <div>
+                          <label htmlFor="contact-message">Anything else? <span>(optional)</span></label>
+                          <textarea id="contact-message" name="message" rows={3} value={form.message} onChange={set("message")} placeholder="A little context about your idea..." />
+                        </div>
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="contact-quiz-footer">
+                  <div className="contact-quiz-actions">
+                    {step > 0 ? (
+                      <button type="button" className="contact-quiz-back" onClick={() => setStep((current) => current - 1)}>
+                        <ChevronRight size={16} className="rotate-180" aria-hidden="true" /> Previous
+                      </button>
+                    ) : <span className="contact-quiz-time">ABOUT A MINUTE</span>}
+                    {step === 2 ? (
+                      <button type="button" className="contact-quiz-next" onClick={(event) => event.currentTarget.form?.requestSubmit()}>
+                        Prepare email <ArrowUpRight size={16} aria-hidden="true" />
+                      </button>
+                    ) : <span className="contact-quiz-pick-hint">CHOOSE AN ANSWER</span>}
+                  </div>
+                  <p className="contact-quiz-privacy">Your answers stay in this browser and are only added to an email draft.</p>
+                </div>
               </form>
             )}
           </FadeIn>
@@ -2037,10 +2112,10 @@ function Contact() {
 function Footer() {
   return (
     <footer className="site-footer relative overflow-hidden border-t border-white/[0.08]">
-      <div className="max-w-6xl mx-auto px-6 py-10">
+      <div className="max-w-7xl mx-auto px-6 py-10">
         <div className="footer-message"><h2 className="footer-kicker">QUEST COMPLETE</h2><p>Thanks for exploring my little corner of the web.</p><a href="#main-content" className="footer-return-link">Back to the start <ChevronRight size={15} className="-rotate-90" /></a></div>
       </div>
-      <div className="footer-meta max-w-6xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="footer-meta max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
         <span
           className="text-xs text-muted-foreground/50"
           style={{ fontFamily: "JetBrains Mono, monospace" }}

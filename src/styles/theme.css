@@ -2,42 +2,42 @@
 
 :root {
   --font-size: 16px;
-  --bg: #0f1115;
-  --surface: #171a21;
-  --text: #eef1f6;
-  --muted: #9aa3b2;
-  --brand-spotify: #1ed760;
-  --brand-instagram: #d62976;
-  --brand-instagram-purple: #962fbf;
-  --brand-instagram-orange: #fa7e1e;
-  --brand-whatsapp: #25d366;
-  --instagram-gradient: linear-gradient(110deg, #feda75 0%, #fa7e1e 24%, #d62976 58%, #962fbf 80%, #4f5bd5 100%);
-  --pop: var(--brand-spotify);
-  --pop-ink: #0f1115;
+  --bg: #e1e5ea;
+  --surface: #f0f3f6;
+  --text: #17243b;
+  --muted: #46566c;
+  --brand-spotify: #2f63d8;
+  --brand-instagram: #647fd8;
+  --brand-instagram-purple: #7866c7;
+  --brand-instagram-orange: #df8c37;
+  --brand-whatsapp: #15988f;
+  --instagram-gradient: linear-gradient(110deg, #2f63d8 0%, #5279df 58%, #15988f 100%);
+  --pop: #2f63d8;
+  --pop-ink: #f7f9fc;
   --background: var(--bg);
   --foreground: var(--text);
   --card: var(--surface);
   --card-foreground: var(--text);
-  --popover: #1c2028;
+  --popover: var(--surface);
   --popover-foreground: var(--text);
   --primary: var(--pop);
   --primary-foreground: var(--pop-ink);
-  --secondary: #232730;
+  --secondary: #dde5ef;
   --secondary-foreground: var(--text);
-  --muted: #9aa3b2;
-  --muted-surface: #20242c;
+  --muted: #46566c;
+  --muted-surface: #e1e7ef;
   --muted-foreground: var(--muted);
   --accent: var(--pop);
   --accent-foreground: var(--pop-ink);
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.07);
-  --input: rgba(255, 255, 255, 0.05);
-  --input-background: rgba(255, 255, 255, 0.04);
-  --switch-background: #333;
+  --border: rgba(84, 94, 108, 0.22);
+  --input: rgba(84, 94, 108, 0.28);
+  --input-background: #f1f4f7;
+  --switch-background: #c8d2e0;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: rgba(30, 215, 96, 0.55);
+  --ring: rgba(47, 99, 216, 0.45);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -48,23 +48,23 @@
   --sidebar-foreground: var(--text);
   --sidebar-primary: var(--pop);
   --sidebar-primary-foreground: var(--pop-ink);
-  --sidebar-accent: #232730;
+  --sidebar-accent: #dde5ef;
   --sidebar-accent-foreground: var(--text);
-  --sidebar-border: rgba(255, 255, 255, 0.07);
-  --sidebar-ring: rgba(30, 215, 96, 0.55);
+  --sidebar-border: rgba(84, 94, 108, 0.22);
+  --sidebar-ring: rgba(47, 99, 216, 0.45);
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
-body { min-width: 320px; background-image: radial-gradient(ellipse at 50% -25%, rgba(30, 215, 96, .07), transparent 55%), radial-gradient(ellipse at 90% 15%, rgba(214, 41, 118, .035), transparent 35%); }
+body { min-width: 320px; background-image: radial-gradient(ellipse at 50% -25%, rgba(47, 99, 216, .07), transparent 55%), radial-gradient(ellipse at 90% 15%, rgba(21, 152, 143, .035), transparent 35%); }
 ::selection { color: var(--pop-ink); background: var(--brand-spotify); }
 .skip-link { position: fixed; z-index: 100; top: .75rem; left: .75rem; transform: translateY(-160%); padding: .75rem 1rem; border-radius: 999px; color: var(--pop-ink); background: var(--brand-spotify); font-weight: 700; }
 .skip-link:focus { transform: translateY(0); }
 .hero-art {
-  background-image: radial-gradient(ellipse at 76% 44%, rgba(30, 215, 96, .13), transparent 28%), radial-gradient(ellipse at 52% 82%, rgba(214,41,118,.05), transparent 32%), linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-image: radial-gradient(ellipse at 76% 44%, rgba(47, 99, 216, .11), transparent 28%), radial-gradient(ellipse at 52% 82%, rgba(21,152,143,.05), transparent 32%), linear-gradient(rgba(23,36,59,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(23,36,59,.035) 1px, transparent 1px);
   background-size: auto, 56px 56px, 56px 56px;
   mask-image: linear-gradient(to bottom, black 15%, rgba(0,0,0,.65) 60%, transparent 98%);
 }
-.hero-orbit { animation: float-mark 8s ease-in-out infinite; filter: drop-shadow(0 0 44px rgba(30,215,96,.18)); }
+.hero-orbit { animation: float-mark 8s ease-in-out infinite; filter: drop-shadow(0 0 44px rgba(47,99,216,.18)); }
 @keyframes float-mark { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-12px) rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -75,22 +75,22 @@ body { min-width: 320px; background-image: radial-gradient(ellipse at 50% -25%, 
   --foreground: var(--text);
   --card: var(--surface);
   --card-foreground: var(--text);
-  --popover: #1c2028;
+  --popover: var(--surface);
   --popover-foreground: var(--text);
   --primary: var(--pop);
   --primary-foreground: var(--pop-ink);
-  --secondary: #232730;
+  --secondary: #dde5ef;
   --secondary-foreground: var(--text);
-  --muted: #9aa3b2;
-  --muted-surface: #20242c;
+  --muted: #46566c;
+  --muted-surface: #e1e7ef;
   --muted-foreground: var(--muted);
   --accent: var(--pop);
   --accent-foreground: var(--pop-ink);
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.07);
-  --input: rgba(255, 255, 255, 0.05);
-  --ring: rgba(30, 215, 96, 0.55);
+  --border: rgba(84, 94, 108, 0.22);
+  --input: rgba(84, 94, 108, 0.28);
+  --ring: rgba(47, 99, 216, 0.45);
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --chart-1: oklch(0.488 0.243 264.376);
@@ -102,10 +102,10 @@ body { min-width: 320px; background-image: radial-gradient(ellipse at 50% -25%, 
   --sidebar-foreground: var(--text);
   --sidebar-primary: var(--pop);
   --sidebar-primary-foreground: var(--pop-ink);
-  --sidebar-accent: #232730;
+  --sidebar-accent: #dde5ef;
   --sidebar-accent-foreground: var(--text);
-  --sidebar-border: rgba(255, 255, 255, 0.07);
-  --sidebar-ring: rgba(30, 215, 96, 0.55);
+  --sidebar-border: rgba(84, 94, 108, 0.22);
+  --sidebar-ring: rgba(47, 99, 216, 0.45);
 }
 
 @theme inline {
